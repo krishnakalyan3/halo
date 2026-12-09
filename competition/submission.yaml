@@ -34,7 +34,7 @@ partner_tracks: []
 title: "Reduce rejection-filter overhead in raw-text tokenization"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Reduce the cost of discarding invalid raw-text documents during preprocessing while preserving token IDs and row order."
+description: "After raw-text tokenization, use Arrow to read one attention-mask value per row and identify invalid rows. This avoids decoding every token list into Python to filter rejections."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -59,7 +59,7 @@ run:
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null
+  minutes: null     # exact candidate cold replay is pending in Slurm job 17663
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,14 +69,24 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""
-  unit: ""
-  baseline: null
-  value: null
-  repeats: null
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 3
+  baseline: 3908500.1
+  value: 4769854.2
   seed: null
-  conditions: ""
-  points: []
+  conditions: 'reference row mistral-small-4-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
+    repeats per side, base f46dfdbb0bd1217101ed308fd449485d0602d01e, gain 1.2204 (+22.04%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 45.7/39.1, 32.7. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 4.8/6.6. The head''s warm-up launch in the clock over its measured median: whole sample 0.91. CPU seconds
+    in the clock per pinned CPU and second, the median base/head: whole sample 0.71/0.67 by process tree, -/- by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 3908500.1
+    value: 4769854.2
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -155,10 +165,14 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []
+artifacts:
+  - "competition/artifacts/17656-signed-indices/result.json"
+  - "competition/artifacts/17656-signed-indices/report.txt"
+  - "competition/artifacts/17656-signed-indices/sample"
+  - "competition/artifacts/17656-signed-indices/tests-17655"
 agents: [{name: "Codex", model: "GPT-6.2 Astra"}]
 notes: "Private development checkpoint. Slurm pinned 16 physical CPU cores on dgx14, a B300 node. The reference row uses zero GPU compute. The manifest reserves one GPU slot by competition convention."
-limitations: "The selected row measures raw-text tokenization throughput on a CPU."
+limitations: "The measured result covers CPU raw-text tokenization. A split with rejected rows stores the indices of retained rows in memory. End-to-end training time and peak memory for rejection-heavy datasets have not been measured."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

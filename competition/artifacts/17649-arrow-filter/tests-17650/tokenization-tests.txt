@@ -1,0 +1,115 @@
+Running 41 items in this shard
+..............F........ss.sssssssssssssss                                [100%]
+=================================== FAILURES ===================================
+______ test_tokenize_dataset_text_mode_survives_all_rejected_writer_batch ______
+
+    def test_tokenize_dataset_text_mode_survives_all_rejected_writer_batch():
+        """The same writer-batch shape through the preprocessing text path, where build_text_row_processor rejects empty
+        documents."""
+        dataset = Dataset.from_dict({"text": [""] * _NUM_REJECTED + ["a few real words here"] * _NUM_VALID})
+        config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=2)
+
+>       tokenized = tokenize_dataset(dataset, _WordTokenizer(), config)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/cpu/data/test_rejection_sentinels.py:230:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+halo/data/preprocessed/tokenization.py:264: in tokenize_dataset
+    tokenized = _drop_rejected_rows(
+halo/data/preprocessed/tokenization.py:137: in _drop_rejected_rows
+    tokenized = _filter_raw_text_rows(tokenized)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+halo/data/preprocessed/tokenization.py:120: in _filter_raw_text_rows
+    kept = tokenized.select(pc.indices_nonzero(keep).to_numpy(zero_copy_only=False), keep_in_memory=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py:567: in wrapper
+    out: Union["Dataset", "DatasetDict"] = func(self, *args, **kwargs)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/fingerprint.py:468: in wrapper
+    out = func(dataset, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py:4455: in select
+    return self._select_contiguous(start, length, new_fingerprint=new_fingerprint)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py:567: in wrapper
+    out: Union["Dataset", "DatasetDict"] = func(self, *args, **kwargs)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/fingerprint.py:468: in wrapper
+    out = func(dataset, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py:4508: in _select_contiguous
+    self.data.slice(start, length),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/table.py:1572: in slice
+    blocks.append([t.slice(offset) for t in tables])
+                   ^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/table.py:1131: in slice
+    return MemoryMappedTable(self.fast_slice(offset=offset, length=length), self.path, replays)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/dist-packages/datasets/table.py:198: in fast_slice
+    i = _interpolation_search(self._offsets, offset)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arr = array([   0, 1000, 1100]), x = np.uint64(1050)
+
+    def _interpolation_search(arr: list[int], x: int) -> int:
+        """
+        Return the position i of a sorted array so that arr[i] <= x < arr[i+1]
+
+        Args:
+            arr (`List[int]`): non-empty sorted list of integers
+            x (`int`): query
+
+        Returns:
+            `int`: the position i so that arr[i] <= x < arr[i+1]
+
+        Raises:
+            `IndexError`: if the array is empty or if the query is outside the array values
+        """
+        i, j = 0, len(arr) - 1
+        while i < j and arr[i] <= x < arr[j]:
+            k = i + ((j - i) * (x - arr[i]) // (arr[j] - arr[i]))
+>           if arr[k] <= x < arr[k + 1]:
+               ^^^^^^
+E           IndexError: only integers, slices (`:`), ellipsis (`...`), numpy.newaxis (`None`) and integer or boolean arrays are valid indices
+
+/usr/local/lib/python3.12/dist-packages/datasets/table.py:152: IndexError
+----------------------------- Captured stderr call -----------------------------
+
+tokenizing train (num_proc=2):   0%|          | 0/2200 [00:00<?, ? examples/s]
+tokenizing train (num_proc=2): 100%|██████████| 2200/2200 [00:00<00:00, 11488.68 examples/s]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .dyn_int8_act_int4_wei_cpu_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx.block_sparse_layout import BlockSparseLayout
+
+../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+../usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62
+  /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+tests/cpu/data/test_rejection_sentinels.py: 39 warnings
+  /usr/local/lib/python3.12/dist-packages/multiprocess/popen_fork.py:66: DeprecationWarning: This process (pid=304) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [11] tests/common/tokenizers.py:47: tokenizer Qwen/Qwen3-0.6B is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: config Qwen/Qwen3-0.6B is not in the local HF cache
+SKIPPED [2] tests/common/tokenizers.py:47: tokenizer openai/gpt-oss-20b is not in the local HF cache
+SKIPPED [2] tests/common/tokenizers.py:47: tokenizer zai-org/GLM-4.7-Flash is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: tokenizer google/gemma-4-26B-A4B-it is not in the local HF cache
+FAILED tests/cpu/data/test_rejection_sentinels.py::test_tokenize_dataset_text_mode_survives_all_rejected_writer_batch
+1 failed, 23 passed, 17 skipped, 57 warnings in 27.31s

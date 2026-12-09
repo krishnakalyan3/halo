@@ -242,6 +242,23 @@ def test_tokenize_dataset_all_rejected_still_fails_loud():
         tokenize_dataset(dataset, _WordTokenizer(), config)
 
 
+@pytest.mark.parametrize(
+    ("append_eos", "expected"),
+    [(False, [[2, 3], [2], [2, 3]]), (True, [[2, 0], [0], [2, 0], [2, 0]])],
+)
+def test_raw_text_filter_handles_empty_encodings_and_zero_token_ids(append_eos, expected):
+    tokenizer = _WordTokenizer()
+    tokenizer.eos_token_id = 0
+    dataset = Dataset.from_dict({"body": ["a b c", None, "", " ", "x"]}).select([0, 1, 3, 2, 4, 0])
+    config = PreprocessingConfig(
+        model_name_or_path="fake/model", mode="text", text_field="body", max_length=2, append_eos=append_eos, num_proc=1
+    )
+
+    baked = tokenize_dataset(dataset, tokenizer, config)
+
+    assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
+
+
 def test_map_and_filter_survives_all_rejected_string_writer_batch():
     """A string prompt column: None rows infer a null column and crash the cast, and the filter must drop the blank
     rows."""

@@ -5,6 +5,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
+import pyarrow.compute as pc
 import torch
 from datasets import Dataset, Features
 from jinja2 import TemplateError
@@ -23,6 +24,7 @@ from halo.data.completion_spans import (
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
 from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
+from halo.data.pipeline.map_cache_key import carry_cache_key
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
@@ -104,6 +106,21 @@ def resolve_label_eos_token_ids(config: PreprocessingConfig, tokenizer: PreTrain
     return resolve_eos_token_ids(tokenizer, hf_config, generation_config)
 
 
+def _filter_raw_text_rows(tokenized: Dataset) -> Dataset:
+    """Raw text emits an all-ones mask for a nonempty token sequence, [0] for a rejected document, or an
+    empty mask when encoding produced no tokens. Read one mask value per row in Arrow."""
+    if not len(tokenized):
+        return tokenized
+    masks = tokenized.with_format("arrow", columns=["attention_mask"])[:].column("attention_mask")
+    # A fixed-size slice pads an empty mask with null, so its first item is safe to read.
+    first = pc.list_element(pc.list_slice(masks, 0, 1, return_fixed_size_list=True), 0)
+    keep = pc.fill_null(pc.not_equal(first, 0), False)
+    if pc.all(keep).as_py():
+        return tokenized
+    kept = tokenized.select(pc.indices_nonzero(keep).to_numpy(zero_copy_only=False), keep_in_memory=True)
+    return carry_cache_key(tokenized, kept, "valid-raw-text")
+
+
 def _drop_rejected_rows(
     tokenized: Dataset,
     config: PreprocessingConfig,
@@ -112,15 +129,19 @@ def _drop_rejected_rows(
     stage: str,
     cause: str,
     context: str,
+    raw_text: bool = False,
 ) -> Dataset:
     """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
     original_len = len(tokenized)
-    tokenized = coordinated_filter(
-        tokenized,
-        is_valid_example,
-        desc=f"filtering {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
-    )
+    if raw_text:
+        tokenized = _filter_raw_text_rows(tokenized)
+    else:
+        tokenized = coordinated_filter(
+            tokenized,
+            is_valid_example,
+            desc=f"filtering {split_name}",
+            num_proc=resolve_map_num_proc(config.num_proc),
+        )
     filtered_len = len(tokenized)
 
     if original_len > 0 and filtered_len == 0:
@@ -250,6 +271,7 @@ def tokenize_dataset(
             "assistant_message_template that does not match the rendered assistant turn"
         ),
         context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
+        raw_text=config.mode == "text",
     )
     tokenized = _bake_labels(tokenized, tokenizer, config, split_name, eos_token_ids)
     _reject_fully_masked_labels(tokenized, split_name)

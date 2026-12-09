@@ -31,10 +31,10 @@ track: "opt-mistral"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Stock Mistral Small 4 tokenization baseline on 16 CPU cores"
+title: "Reduce rejection-filter overhead in raw-text tokenization"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Run the stock Halo tokenizer on both sides of the official paired comparison to establish reference throughput and quantify run-to-run variation."
+description: "Reduce the cost of discarding invalid raw-text documents during preprocessing while preserving token IDs and row order."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -59,7 +59,7 @@ run:
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 1.44     # slower of the two clean-cache runs, rounded up to 0.01 min
+  minutes: null
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,25 +69,14 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
-  unit: text-tokens/s
-  repeats: 3
-  baseline: 3838501.2
-  value: 3838501.2
+  metric: ""
+  unit: ""
+  baseline: null
+  value: null
+  repeats: null
   seed: null
-  conditions: 'reference row mistral-small-4-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
-    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base f46dfdbb0bd1217101ed308fd449485d0602d01e, gain 1.0000 (+0.00%): the geometric mean of the speedups
-    of the 1 points both sides fit, a point within noise counted as 1.0 (whole sample). Not measured: none. Checks passed
-    on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head
-    and the head''s warm-up launch: whole sample 45.6/46.5, 43.8. Seconds the head''s median saves in the clock and from launch
-    to exit: whole sample -0.2/-0.9. The head''s warm-up launch in the clock over its measured median: whole sample 1.02.
-    CPU seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.70/0.69 by process tree, -/-
-    by cgroup.'
-  points:
-  - label: whole sample
-    baseline: 3838501.2
-    value: 3808914.7
+  conditions: ""
+  points: []
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -166,14 +155,10 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts:
-  - "competition/artifacts/mistral-tokenization-baseline/result.json"
-  - "competition/artifacts/mistral-tokenization-baseline/report.txt"
-  - "competition/artifacts/mistral-tokenization-baseline/sample"
-  - "competition/artifacts/mistral-tokenization-baseline/reproduction"
+artifacts: []
 agents: [{name: "Codex", model: "GPT-6.2 Astra"}]
 notes: "Private development checkpoint. Slurm pinned 16 physical CPU cores on dgx14, a B300 node. The reference row uses zero GPU compute. The manifest reserves one GPU slot by competition convention."
-limitations: "Stock code on both sides. Timing differences represent baseline variation. This workload measures text tokenization, not training."
+limitations: "The selected row measures raw-text tokenization throughput on a CPU."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

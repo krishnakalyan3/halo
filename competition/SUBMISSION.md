@@ -1,4 +1,4 @@
-# Mistral Small 4 tokenization baseline
+# Mistral Small 4 raw-text tokenization
 
 ## Track
 
@@ -8,17 +8,15 @@
 - Reference row: `mistral-small-4-tokenization-cpu16`
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
-- Private development branch: `work`
+- Private development branch: `opt-mistral-tokenization`
 
 ## What changed and why
 
-Both commits run Halo's stock tokenizer on the same FineWeb-Edu sample. The candidate adds competition metadata only. This measures how quickly the existing implementation processes text and how much its timing varies across runs.
+This candidate reduces the cost of discarding invalid raw-text rows during preprocessing.
 
 ## Result
 
-The local reference kit reported **1.000×** on the whole sample. Median throughput was **3,838,501.2 text tokens/s** on the upstream commit and **3,808,914.7 text tokens/s** on the private baseline. The difference fell within the kit’s noise margin. All correctness and timing checks passed across three measured runs per side after one discarded warm-up each.
-
-[Benchmark report](artifacts/mistral-tokenization-baseline/report.txt) · [Raw result](artifacts/mistral-tokenization-baseline/result.json) · [Per-run logs and output hashes](artifacts/mistral-tokenization-baseline/sample)
+Pending the paired benchmark against upstream Halo.
 
 ## How to reproduce
 
@@ -26,7 +24,7 @@ The local reference kit reported **1.000×** on the whole sample. Median through
 python scripts/benchmarks/reference/compare.py measure mistral-small-4-tokenization-cpu16
 ```
 
-Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch and 16 available CPU cores. The benchmark downloads the public tokenizer files and runs entirely on the CPU. With empty caches, the command took up to 1.44 minutes. [Reproduction measurements](artifacts/mistral-tokenization-baseline/reproduction)
+Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch and 16 available CPU cores. The benchmark downloads the public tokenizer files and runs entirely on the CPU.
 
 ## What it builds on
 
@@ -36,7 +34,7 @@ Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch
 
 ## Limits
 
-The rate covers tokenizer initialization, sample loading and tokenization on 16 CPU cores. Both sides use the same implementation, so a difference in their times reflects baseline variability. Training throughput is outside the scope of this measurement.
+The rate covers tokenizer initialization, sample loading and tokenization on 16 CPU cores. Training throughput is outside the scope of this measurement.
 
 ## Acknowledgment
 

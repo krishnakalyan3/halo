@@ -6,6 +6,10 @@
 import pyarrow as pa
 import pytest
 from datasets import Dataset
+from tokenizers import Tokenizer
+from tokenizers.models import WordLevel
+from tokenizers.pre_tokenizers import WhitespaceSplit
+from transformers import TokenizersBackend
 
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
@@ -251,12 +255,55 @@ def test_raw_text_filter_handles_empty_encodings_and_zero_token_ids(append_eos, 
     tokenizer.eos_token_id = 0
     dataset = Dataset.from_dict({"body": ["a b c", None, "", " ", "x"]}).select([0, 1, 3, 2, 4, 0])
     config = PreprocessingConfig(
-        model_name_or_path="fake/model", mode="text", text_field="body", max_length=2, append_eos=append_eos, num_proc=1
+        model_name_or_path="fake/model",
+        mode="text",
+        text_field="body",
+        max_length=2,
+        append_eos=append_eos,
+        num_proc=1,
     )
 
     baked = tokenize_dataset(dataset, tokenizer, config)
 
     assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
+
+
+def test_raw_text_batches_hf_documents_and_preserves_boundaries(monkeypatch):
+    backend = Tokenizer(WordLevel({"a": 0, "b": 1, "[EOS]": 2, "[UNK]": 3}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    tokenizer = TokenizersBackend(tokenizer_object=backend, eos_token="[EOS]")
+    texts = [""] * 40 + ["a b a", " ", None, "a", "a [EOS]"] * 26
+    source = Dataset.from_dict({"body": texts, "labels": [9] * len(texts)})
+    source = source.select([*range(len(source)), 40])
+    calls = []
+    encode = TokenizersBackend.__call__
+
+    def checked_encode(self, documents, **kwargs):
+        assert isinstance(documents, list) and all(isinstance(text, str) and text for text in documents)
+        calls.append(len(documents))
+        return encode(self, documents, **kwargs)
+
+    monkeypatch.setattr(TokenizersBackend, "__call__", checked_encode)
+    # Run both configurations against the same map cache. The second must encode again with its own cap and EOS.
+    for pack, append_eos, group in (
+        (False, True, [[0, 2], [2], [0, 2], [0, 2]]),
+        (True, False, [[0, 1, 0], [0], [0, 2]]),
+    ):
+        calls.clear()
+        config = PreprocessingConfig(
+            model_name_or_path="local-test",
+            mode="text",
+            text_field="body",
+            max_length=2,
+            pack_sequences=pack,
+            append_eos=append_eos,
+            num_proc=1,
+        )
+        baked = tokenize_dataset(source, tokenizer, config)
+        expected = group * 26 + [group[0]]
+        assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
+        assert 1 < len(calls) < sum(calls)
+        assert sum(calls) == 4 * 26 + 1
 
 
 def test_map_and_filter_survives_all_rejected_string_writer_batch():

@@ -198,31 +198,49 @@ def build_chat_row_processor(
     return process_row
 
 
+def _finish_text_row(ids: list[int], cap: int | None, eos_id: int | None) -> dict[str, list[int]]:
+    if cap is not None and len(ids) > cap:
+        ids = ids[:cap]
+    if eos_id is not None:
+        ids = ids + [eos_id]
+    return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+
+
 def build_text_row_processor(
     tokenizer: PreTrainedTokenizer,
     max_length: int,
     text_field: str = "text",
     append_eos: bool = True,
     truncate: bool = True,
+    *,
+    batched: bool = False,
 ) -> Callable[[dict[str, Any]], dict[str, Any]]:
     """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
     rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
     keeps it, ``bfd`` drops it)."""
-    eos_id = tokenizer.eos_token_id
+    eos_id = tokenizer.eos_token_id if append_eos else None
+    # Reserve the final slot before appending EOS, including for documents at or above the cap.
+    cap = max_length - int(eos_id is not None) if truncate else None
 
     def process_row(row: dict[str, Any]) -> dict[str, Any]:
         text = row.get(text_field)
         if not isinstance(text, str) or not text:
             return build_rejection_row()
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        add_eos = append_eos and eos_id is not None
-        # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
-        if truncate:
-            cap = max_length - 1 if add_eos else max_length
-            if len(ids) > cap:
-                ids = ids[:cap]
-        if add_eos:
-            ids = ids + [eos_id]
-        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+        return _finish_text_row(ids, cap, eos_id)
 
-    return process_row
+    def process_batch(batch: dict[str, Any]) -> dict[str, Any]:
+        texts = batch[text_field]
+        positions = [i for i, text in enumerate(texts) if isinstance(text, str) and text]
+        # Typed sentinels keep even an all-rejected writer batch compatible with later valid rows.
+        output = {key: [value] * len(texts) for key, value in build_rejection_row().items()}
+        if positions:
+            documents = [texts[i] for i in positions]
+            encoded = tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+            for i, ids in zip(positions, encoded, strict=True):
+                row = _finish_text_row(ids, cap, eos_id)
+                output["input_ids"][i] = row["input_ids"]
+                output["attention_mask"][i] = row["attention_mask"]
+        return output
+
+    return process_batch if batched else process_row

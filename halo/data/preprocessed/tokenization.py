@@ -117,7 +117,9 @@ def _filter_raw_text_rows(tokenized: Dataset) -> Dataset:
     keep = pc.fill_null(pc.not_equal(first, 0), False)
     if pc.all(keep).as_py():
         return tokenized
-    kept = tokenized.select(pc.indices_nonzero(keep).to_numpy(zero_copy_only=False), keep_in_memory=True)
+    # Datasets uses signed offsets when slicing a contiguous selection across Arrow shards.
+    indices = pc.indices_nonzero(keep).cast("int64").to_numpy(zero_copy_only=False)
+    kept = tokenized.select(indices, keep_in_memory=True)
     return carry_cache_key(tokenized, kept, "valid-raw-text")
 
 

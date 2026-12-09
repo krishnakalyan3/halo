@@ -5,7 +5,8 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-from transformers import PreTrainedTokenizer
+from tokenizers import Tokenizer
+from transformers import PreTrainedTokenizer, TokenizersBackend
 
 from halo.data.chat_render import (
     render_chat_template,
@@ -198,6 +199,24 @@ def build_chat_row_processor(
     return process_row
 
 
+def _raw_batch_ids(tokenizer: PreTrainedTokenizer, documents: list[str]) -> list[list[int]]:
+    # A plain-text row consumes only IDs. Leave any backend state transitions to the HF wrapper.
+    if type(tokenizer) is TokenizersBackend and not hasattr(tokenizer, "_switch_to_input_mode"):
+        backend = tokenizer.backend_tokenizer
+        if (
+            type(backend) is Tokenizer
+            and backend.truncation is None
+            and backend.padding is None
+            and backend.encode_special_tokens == tokenizer.split_special_tokens
+        ):
+            encoded = backend.encode_batch_fast(documents, add_special_tokens=False)
+            rows = [encoding.ids for encoding in encoded]
+            for ids in rows:
+                tokenizer._eventual_warn_about_too_long_sequence(ids, max_length=None, verbose=True)
+            return rows
+    return tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+
+
 def _finish_text_row(ids: list[int], cap: int | None, eos_id: int | None) -> dict[str, list[int]]:
     if cap is not None and len(ids) > cap:
         ids = ids[:cap]
@@ -236,7 +255,7 @@ def build_text_row_processor(
         output = {key: [value] * len(texts) for key, value in build_rejection_row().items()}
         if positions:
             documents = [texts[i] for i in positions]
-            encoded = tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
+            encoded = _raw_batch_ids(tokenizer, documents)
             for i, ids in zip(positions, encoded, strict=True):
                 row = _finish_text_row(ids, cap, eos_id)
                 output["input_ids"][i] = row["input_ids"]

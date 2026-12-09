@@ -3,6 +3,8 @@
 ``list<null>``, which raises ``TypeError`` against real ``list<int64>`` shards. :func:`build_rejection_row` and
 :func:`blank_conversation` carry real types; the VLM map pins its schema via ``features=``."""
 
+from copy import deepcopy
+
 import pyarrow as pa
 import pytest
 from datasets import Dataset
@@ -14,7 +16,7 @@ from transformers import TokenizersBackend
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
-from halo.data.pipeline.text_rows import build_chat_row_processor
+from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
 from halo.data.turn_markers import resolve_eos_token_ids
@@ -283,6 +285,37 @@ def test_raw_text_filter_handles_empty_encodings_and_zero_token_ids(append_eos, 
     assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
 
 
+@pytest.mark.parametrize("split_special", [False, True])
+def test_raw_text_batch_reconciles_tokenizer_state_and_preserves_warnings(split_special):
+    backend = Tokenizer(WordLevel({"a": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    tok = TokenizersBackend(
+        tokenizer_object=backend, eos_token="[EOS]", split_special_tokens=split_special, model_max_length=2
+    )
+    tok.backend_tokenizer.enable_padding(length=6)
+    tok.backend_tokenizer.enable_truncation(max_length=1)
+    tok.backend_tokenizer.encode_special_tokens = not split_special
+    oracle = deepcopy(tok)
+    process = build_text_row_processor(tok, max_length=3, batched=True)
+    documents = ["a [EOS] a", "é", " ", "a", "a"]
+
+    # The first call reconciles mutable backend settings. The next uses the IDs-only native batch path.
+    for _ in range(2):
+        expected = [
+            oracle(text, add_special_tokens=False, truncation=False)["input_ids"][:2] + [1] for text in documents
+        ]
+        assert process({"text": documents}) == {
+            "input_ids": expected,
+            "attention_mask": [[1] * len(row) for row in expected],
+        }
+        assert tok.backend_tokenizer.truncation is None and tok.backend_tokenizer.padding is None
+        assert tok.backend_tokenizer.encode_special_tokens == split_special
+        assert tok.deprecation_warnings == oracle.deprecation_warnings
+        assert tok.deprecation_warnings["sequence-length-is-longer-than-the-specified-maximum"]
+        tok.deprecation_warnings.clear()
+        oracle.deprecation_warnings.clear()
+
+
 def test_raw_text_batches_hf_documents_and_preserves_boundaries(monkeypatch):
     backend = Tokenizer(WordLevel({"a": 0, "b": 1, "[EOS]": 2, "[UNK]": 3}, unk_token="[UNK]"))
     backend.pre_tokenizer = WhitespaceSplit()
@@ -291,14 +324,14 @@ def test_raw_text_batches_hf_documents_and_preserves_boundaries(monkeypatch):
     source = Dataset.from_dict({"body": texts, "labels": [9] * len(texts)})
     source = source.select([*range(len(source)), 40])
     calls = []
-    encode = TokenizersBackend.__call__
+    encode = Tokenizer.encode_batch_fast
 
     def checked_encode(self, documents, **kwargs):
         assert isinstance(documents, list) and all(isinstance(text, str) and text for text in documents)
         calls.append(len(documents))
         return encode(self, documents, **kwargs)
 
-    monkeypatch.setattr(TokenizersBackend, "__call__", checked_encode)
+    monkeypatch.setattr(Tokenizer, "encode_batch_fast", checked_encode)
     # Run both configurations against the same map cache. The second must encode again with its own cap and EOS.
     for pack, append_eos, group in (
         (False, True, [[0, 2], [2], [0, 2], [0, 2]]),

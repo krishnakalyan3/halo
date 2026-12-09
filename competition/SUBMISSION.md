@@ -1,7 +1,4 @@
-# Submission
-
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+# Mistral Small 4 tokenization baseline
 
 ## Track
 
@@ -11,35 +8,36 @@ update this file in the same commit as the manifest, and state no number here th
 - Reference row: `mistral-small-4-tokenization-cpu16`
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
-- Public fork branch: `work`
+- Private development branch: `work`
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Both commits run Halo's stock tokenizer on the same FineWeb-Edu sample. The candidate adds competition metadata only. This measures how quickly the existing implementation processes text and how much its timing varies across runs.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The local reference kit reported **1.000×** on the whole sample. Median throughput was **3,838,501.2 text tokens/s** on the upstream commit and **3,808,914.7 text tokens/s** on the private baseline. The difference fell within the kit’s noise margin. All correctness and timing checks passed across three measured runs per side after one discarded warm-up each.
+
+[Benchmark report](artifacts/mistral-tokenization-baseline/report.txt) · [Raw result](artifacts/mistral-tokenization-baseline/result.json) · [Per-run logs and output hashes](artifacts/mistral-tokenization-baseline/sample)
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/benchmarks/reference/compare.py measure mistral-small-4-tokenization-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch and 16 available CPU cores. The benchmark downloads the public tokenizer files and runs entirely on the CPU. With empty caches, the command took up to 1.44 minutes. [Reproduction measurements](artifacts/mistral-tokenization-baseline/reproduction)
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [White Circle Halo and reference kit](https://github.com/whitecircle/halo/tree/f46dfdbb0bd1217101ed308fd449485d0602d01e)
+- [Mistral Small 4 tokenizer](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/tree/a11f36bebf709121056b1dbcc943d1c6afbe494d)
+- [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/tree/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The rate covers tokenizer initialization, sample loading and tokenization on 16 CPU cores. Both sides use the same implementation, so a difference in their times reflects baseline variability. Training throughput is outside the scope of this measurement.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @krishnakalyan3, 2026-12-09

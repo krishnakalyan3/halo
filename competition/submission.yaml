@@ -170,6 +170,7 @@ artifacts:
   - "competition/artifacts/17656-signed-indices/report.txt"
   - "competition/artifacts/17656-signed-indices/sample"
   - "competition/artifacts/17656-signed-indices/tests-17655"
+  - "competition/artifacts/17656-signed-indices/tests-17663"
   - "competition/artifacts/17656-signed-indices/reproduction"
 agents: [{name: "Codex", model: "GPT-6.2 Astra"}]
 notes: "Private development checkpoint. Slurm pinned 16 physical CPU cores on dgx14, a B300 node. The reference row uses zero GPU compute. The manifest reserves one GPU slot by competition convention."

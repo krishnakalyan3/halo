@@ -8,7 +8,10 @@ All jobs below ran or were queued on December 9, 2026. Commit `f46dfdbb` is upst
 
 | Slurm job | Experiment and code under test | State and checks | Base / head median (text tokens/s) | Kit gain | Decision and evidence |
 | --- | --- | --- | ---: | ---: | --- |
+| 17624 | Pull Halo’s release image with rootless Docker | Registry pull failed at its rate limit. | | | Build the image from the pinned upstream source. |
+| 17627 | Build the Halo 1.3.1 Blackwell image from upstream `f46dfdbb` | Completed on dgx14. | | | Image ID `sha256:88667eba8701a234a6bf2693159c26e687841e4d905132c2875c8c024739e6e9`. |
 | 17635 | Stock setup, image built from `f46dfdbb` | Failed before measurement. The affinity assertion saw 32 logical CPUs for 16 physical cores. | | | Select one logical CPU per allocated core. |
+| 17636 | Queued stock setup attempt | Cancelled before Slurm assigned a node (0 s elapsed). | | | There was no benchmark launch. |
 | 17637 | Stock setup, `f46dfdbb`, with corrected CPU selection | Failed before measurement. CPUs 0–15 were selected, but the reference kit could not import `tests`. | | | Make checkout modules importable in the container. |
 | 17638 | Standalone stock baseline, `f46dfdbb` | Completed. Warm-up and three repeats produced matching output digests and 104,641,091 tokens. | 3,821,782 / — | | Keep as a throughput preview. The three measured rates were 4,048,866, 3,821,782 and 3,734,337. |
 | 17639 | Standalone stock baseline, `f46dfdbb`, with memory sampling | Completed. The four launches reproduced the output digest from 17638. | 3,878,994 / — | | Measured rates were 3,994,905, 3,829,589 and 3,878,994. Peak Slurm batch memory was 9.13 GiB including filesystem cache and Docker. |
@@ -21,7 +24,7 @@ All jobs below ran or were queued on December 9, 2026. Commit `f46dfdbb` is upst
 | 17655 | Corrected Arrow filter, `78c6da26`: cast selection indices to signed 64-bit values for datasets | Passed Ruff and focused tests (24 passed, 17 skipped because optional tokenizers were unavailable locally). | | | The cross-shard rejection regression now passes. [Focused tests](artifacts/17656-signed-indices/tests-17655/tokenization-tests.txt). |
 | 17656 | Upstream `f46dfdbb` versus corrected Arrow filter `78c6da26` | All four kit checks passed. All eight launches produced identical token IDs. | 3,908,500.1 / 4,769,854.2 | **1.2204×** | Accept. The 22.04% throughput gain exceeds the 4.16% noise margin. The full launch saved 6.6 s. [Report](artifacts/17656-signed-indices/report.txt) · [Raw result](artifacts/17656-signed-indices/result.json) |
 | 17658 | Incremental trial, corrected filter `78c6da26` versus `933a11ed` with unused HF tokenizer outputs disabled | Completed. All four kit checks passed. The independent reviewer verified the medians and matching ordered digests. | 4,680,696.6 / 4,688,757.7 | **1.000×** | Discard the extra code. The raw ratio of 1.0017× (+0.17%) is within the 11.50% noise margin. [Report](artifacts/17658-unused-outputs/report.txt) · [Tested change](artifacts/17658-unused-outputs/tested-change.patch) · [Focused tests](artifacts/17658-unused-outputs/focused-tests.txt). |
-| 17663 | Clean upstream-command replay and full CPU convention tests on `78c6da26` | Running on dgx14. | | | The command from empty caches took 82.339 s on the candidate (base job 17642 took 86.207 s). The batch, dataset and tokenizer digests matched. [Clean measures](artifacts/17656-signed-indices/reproduction). |
+| 17663 | Clean upstream-command replay and full CPU convention tests on `78c6da26` | Completed. Ruff passed. Focused tests: 24 passed, 17 skipped. CPU conventions: 801 passed, 4 skipped. [Test logs](artifacts/17656-signed-indices/tests-17663/). | | | The command from empty caches took 82.339 s on the candidate (base job 17642 took 86.207 s). The batch, dataset and tokenizer digests matched. [Clean measures](artifacts/17656-signed-indices/reproduction). |
 
 ## Verification
 
@@ -30,6 +33,8 @@ An independent reviewer compared the first candidate with upstream. The referenc
 All eight launches recorded 16 map workers pinned to CPUs 0–15. The process tree used a median 68.2% of the pinned CPU capacity on base and 70.3% on head during the timed stage. These are aggregate CPU-time measurements. The recordings contain no individual-core utilization samples or cgroup CPU-time counters. [CPU accounting](artifacts/17649-arrow-filter/report.txt)
 
 The independent reviewer recomputed the accepted gain from the recordings of job 17656. All 74 reference-kit provenance entries matched the code, and all 391 ordered digest blocks matched in every launch. The measured stage saved 4.84 seconds. The scored job finished before the profiling image export began on the same node.
+
+The separate profiling loop on dgx16 recorded 65.37 CPU-seconds of Arrow-to-Python column extraction in the stock filter workers. The accepted implementation eliminated that worker pool. The remaining tokenizer made 100,000 native encoding calls on each revision. [Profile attempts, SQL query and SQLite download](profiling/README.md)
 
 ## Stock paired launches
 

@@ -26,7 +26,7 @@ The official reference kit measured **1.2204×** on our cluster. The upstream me
 python scripts/benchmarks/reference/compare.py measure mistral-small-4-tokenization-cpu16
 ```
 
-Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch and 16 available CPU cores. The benchmark downloads the public tokenizer files and runs entirely on the CPU.
+Run inside the Halo 1.3.1 training image with a clean checkout, writable scratch and 16 available CPU cores. The benchmark downloads the public tokenizer files and runs entirely on the CPU. With empty caches, the command took up to 1.44 minutes. [Reproduction evidence](artifacts/17656-signed-indices/reproduction)
 
 ## What it builds on
 

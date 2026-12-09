@@ -20,8 +20,8 @@ All jobs below ran or were queued on December 9, 2026. Commit `f46dfdbb` is upst
 | 17654 | Additional change, `ed4f57d3` versus `ac62675e`: request only token IDs from the standard Hugging Face tokenizer | Cancelled at startup after the parent failed the mixed-input regression. | | | No gain recorded. Replaced by 17658, whose two commits include the signed-index fix. |
 | 17655 | Corrected Arrow filter, `78c6da26`: cast selection indices to signed 64-bit values for datasets | Passed Ruff and focused tests (24 passed, 17 skipped because optional tokenizers were unavailable locally). | | | The cross-shard rejection regression now passes. [Focused tests](artifacts/17656-signed-indices/tests-17655/tokenization-tests.txt). |
 | 17656 | Upstream `f46dfdbb` versus corrected Arrow filter `78c6da26` | All four kit checks passed. All eight launches produced identical token IDs. | 3,908,500.1 / 4,769,854.2 | **1.2204×** | Accept. The 22.04% throughput gain exceeds the 4.16% noise margin. The full launch saved 6.6 s. [Report](artifacts/17656-signed-indices/report.txt) · [Raw result](artifacts/17656-signed-indices/result.json) |
-| 17658 | Incremental trial, corrected filter `78c6da26` versus `933a11ed` with unused HF tokenizer outputs disabled | Queued after the corrected comparison and the image export to the profiling node. | | | Compare directly with the corrected filter. |
-| 17663 | Clean upstream-command replay and full CPU convention tests on `78c6da26` | Queued after 17658. | | | Confirm fresh-cache output and resource estimates on the accepted revision. |
+| 17658 | Incremental trial, corrected filter `78c6da26` versus `933a11ed` with unused HF tokenizer outputs disabled | Completed. All four kit checks passed. The independent reviewer verified the medians and matching ordered digests. | 4,680,696.6 / 4,688,757.7 | **1.000×** | Discard the extra code. The raw ratio of 1.0017× (+0.17%) is within the 11.50% noise margin. [Report](artifacts/17658-unused-outputs/report.txt) · [Tested change](artifacts/17658-unused-outputs/tested-change.patch) · [Focused tests](artifacts/17658-unused-outputs/focused-tests.txt). |
+| 17663 | Clean upstream-command replay and full CPU convention tests on `78c6da26` | Running on dgx14. | | | The command from empty caches took 82.339 s on the candidate (base job 17642 took 86.207 s). The batch, dataset and tokenizer digests matched. [Clean measures](artifacts/17656-signed-indices/reproduction). |
 
 ## Verification
 
@@ -71,3 +71,16 @@ Job 17641 produced 104,641,091 tokens in each launch. Each linked recording incl
 | Base 2 | 3,945,241.7 | 26.523 | [Recording](artifacts/17656-signed-indices/sample/base-2/recording.json) |
 | Base 3 | 3,863,857.1 | 27.082 | [Recording](artifacts/17656-signed-indices/sample/base-3/recording.json) |
 | Head 3 | 4,730,748.2 | 22.119 | [Recording](artifacts/17656-signed-indices/sample/head-3/recording.json) |
+
+## Paired launches for job 17658
+
+| Launch | Text tokens/s | Timed seconds | Recording |
+| --- | ---: | ---: | --- |
+| Discarded warm-up, head | 4,709,165.5 | 22.221 | [Recording](artifacts/17658-unused-outputs/sample/warm-up-head/recording.json) |
+| Discarded warm-up, base | 4,701,080.9 | 22.259 | [Recording](artifacts/17658-unused-outputs/sample/warm-up-base/recording.json) |
+| Base 1 | 4,658,953.0 | 22.460 | [Recording](artifacts/17658-unused-outputs/sample/base-1/recording.json) |
+| Head 1 | 4,688,757.7 | 22.317 | [Recording](artifacts/17658-unused-outputs/sample/head-1/recording.json) |
+| Head 2 | 4,609,108.3 | 22.703 | [Recording](artifacts/17658-unused-outputs/sample/head-2/recording.json) |
+| Base 2 | 4,680,696.6 | 22.356 | [Recording](artifacts/17658-unused-outputs/sample/base-2/recording.json) |
+| Base 3 | 4,870,410.4 | 21.485 | [Recording](artifacts/17658-unused-outputs/sample/base-3/recording.json) |
+| Head 3 | 4,921,062.2 | 21.264 | [Recording](artifacts/17658-unused-outputs/sample/head-3/recording.json) |

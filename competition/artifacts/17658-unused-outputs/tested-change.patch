@@ -1,0 +1,54 @@
+diff --git a/halo/data/pipeline/text_rows.py b/halo/data/pipeline/text_rows.py
+index eed7b0b4..303c5866 100644
+--- a/halo/data/pipeline/text_rows.py
++++ b/halo/data/pipeline/text_rows.py
+@@ -8 +8 @@ import numpy as np
+-from transformers import PreTrainedTokenizer
++from transformers import PreTrainedTokenizer, TokenizersBackend
+@@ -211,0 +212,4 @@ def build_text_row_processor(
++    encode_kwargs = {"add_special_tokens": False, "truncation": False}
++    # The stock backend materializes these lists from Rust. Halo builds its mask after truncation and EOS.
++    if type(tokenizer) is TokenizersBackend:
++        encode_kwargs.update(return_attention_mask=False, return_token_type_ids=False)
+@@ -217 +221 @@ def build_text_row_processor(
+-        ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
++        ids = tokenizer(text, **encode_kwargs)["input_ids"]
+diff --git a/tests/cpu/data/test_rejection_sentinels.py b/tests/cpu/data/test_rejection_sentinels.py
+index 72b56c63..e7cf8d15 100644
+--- a/tests/cpu/data/test_rejection_sentinels.py
++++ b/tests/cpu/data/test_rejection_sentinels.py
+@@ -8,0 +9,3 @@ from datasets import Dataset
++from tokenizers import Tokenizer
++from tokenizers.models import WordLevel
++from transformers import TokenizersBackend
+@@ -13 +16 @@ from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection
+-from halo.data.pipeline.text_rows import build_chat_row_processor
++from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
+@@ -223,0 +227,27 @@ def test_map_and_filter_survives_all_rejected_writer_batch():
++def test_raw_text_skips_unused_hf_tokenizer_outputs(monkeypatch):
++    tokenizer = TokenizersBackend(
++        tokenizer_object=Tokenizer(WordLevel({"hello": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]")),
++        eos_token="[EOS]",
++        model_input_names=["input_ids", "attention_mask", "token_type_ids"],
++    )
++    encode = TokenizersBackend.__call__
++
++    def check_outputs(self, text, **kwargs):
++        encoded = encode(self, text, **kwargs)
++        assert set(encoded) == {"input_ids"}
++        return encoded
++
++    monkeypatch.setattr(TokenizersBackend, "__call__", check_outputs)
++    process = build_text_row_processor(tokenizer, max_length=2)
++    assert process({"text": "hello"}) == {"input_ids": [0, 1], "attention_mask": [1, 1]}
++
++
++def test_raw_text_accepts_tokenizer_without_hf_output_options():
++    class CustomTokenizer(_WordTokenizer):
++        def __call__(self, text, *, add_special_tokens, truncation):
++            return super().__call__(text, add_special_tokens=add_special_tokens, truncation=truncation)
++
++    process = build_text_row_processor(CustomTokenizer(), max_length=2)
++    assert process({"text": "hello world"}) == {"input_ids": [2, 7], "attention_mask": [1, 1]}
++
++

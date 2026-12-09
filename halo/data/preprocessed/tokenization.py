@@ -262,6 +262,8 @@ def tokenize_dataset(
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        # Raw text emits two integer lists. Skip the writer's per-token scan for mixed JSON values.
+        **({"on_mixed_types": None} if config.mode == "text" else {}),
     )
     tokenized = _drop_rejected_rows(
         tokenized,

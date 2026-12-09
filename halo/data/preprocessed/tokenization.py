@@ -271,6 +271,8 @@ def tokenize_dataset(
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
         **({"batched": True, "batch_size": _TEXT_ENCODING_BATCH_SIZE} if batched else {}),
+        # Raw text emits two integer lists. Skip the writer's per-token scan for mixed JSON values.
+        **({"on_mixed_types": None} if config.mode == "text" else {}),
     )
     tokenized = _drop_rejected_rows(
         tokenized,

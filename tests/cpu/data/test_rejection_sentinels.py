@@ -246,6 +246,21 @@ def test_tokenize_dataset_all_rejected_still_fails_loud():
         tokenize_dataset(dataset, _WordTokenizer(), config)
 
 
+@pytest.mark.parametrize(("eos_id", "id_type"), [(7, pa.int32()), (2**31, pa.int64())])
+def test_raw_text_writer_preserves_token_width_and_binary_masks(eos_id, id_type):
+    tokenizer = _WordTokenizer()
+    tokenizer.eos_token_id = eos_id
+    config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=8, num_proc=1)
+    dataset = Dataset.from_dict({"text": ["", "two words", " "], "labels": [1, 2, 3]})
+
+    baked = tokenize_dataset(dataset, tokenizer, config)
+
+    assert baked[:] == {"input_ids": [[2, 3, eos_id], [eos_id]], "attention_mask": [[1, 1, 1], [1]]}
+    schema = baked.features.arrow_schema
+    assert schema.field("input_ids").type == pa.list_(id_type)
+    assert schema.field("attention_mask").type == pa.list_(pa.int8())
+
+
 @pytest.mark.parametrize(
     ("append_eos", "expected"),
     [(False, [[2, 3], [2], [2, 3]]), (True, [[2, 0], [0], [2, 0], [2, 0]])],

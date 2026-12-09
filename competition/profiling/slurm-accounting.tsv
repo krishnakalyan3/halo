@@ -1,0 +1,11 @@
+job_id	job_name	state	exit_code	partition	nodes	start_local	end_local
+17655	mistral-check	COMPLETED	0:0	maint	dgx14	2026-12-09T14:48:13	2026-12-09T14:48:57
+17656	mistral-score	COMPLETED	0:0	maint	dgx14	2026-12-09T14:48:58	2026-12-09T14:55:41
+17657	halo-cpu-profile	FAILED	1:0	maint	dgx14	2026-12-09T14:48:23	2026-12-09T14:48:29
+17658	mistral-screen	COMPLETED	0:0	maint	dgx14	2026-12-09T14:57:47	2026-12-09T15:04:40
+17659	halo-cpu-profile	FAILED	1:0	maint	dgx14	2026-12-09T14:48:39	2026-12-09T14:48:44
+17660	halo-image-export	COMPLETED	0:0	maint	dgx14	2026-12-09T14:55:41	2026-12-09T14:57:46
+17661	halo-cpu-profile	COMPLETED	0:0	maint	dgx16	2026-12-09T14:57:47	2026-12-09T15:13:09
+17662	halo-cache-probe	COMPLETED	0:0	maint	dgx16	2026-12-09T14:52:05	2026-12-09T14:52:10
+17663	mistral-replay	COMPLETED	0:0	maint	dgx14	2026-12-09T15:04:41	2026-12-09T15:15:41
+17667	halo-cpu-profile	COMPLETED	0:0	maint	dgx16	2026-12-09T15:13:41	2026-12-09T15:18:18

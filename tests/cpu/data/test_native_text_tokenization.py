@@ -273,3 +273,7 @@ def test_historical_text_shards_keep_their_hf_fingerprint_and_bytes(tmp_path):
     assert mixed_receipts[0][0] == old_receipts[0][0]
     assert mixed_receipts[1] == old_receipts[1]
     assert bake(historical, old_dir)[:2] == (old_fingerprint, mixed_receipts)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

@@ -1,0 +1,107 @@
+{
+  "id": "ordered-batches",
+  "lane": "webdataset-batching",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "data-loader-diagnostic",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "local-ordered-batches",
+  "change": "Use WebDataset batch formation over the same ordered iterator.",
+  "hypothesis": "Use WebDataset batch formation over the same ordered iterator.",
+  "outcome": "neutral",
+  "metrics": {
+    "scope": "complete two-core Halo packed data processing, single fresh bake per window/format",
+    "windows": {
+      "heldout": {
+        "rows": 8193,
+        "rank_bounds": [
+          [
+            0,
+            0,
+            4433,
+            4433
+          ],
+          [
+            1,
+            4433,
+            8193,
+            3760
+          ]
+        ],
+        "output_packs": 1861,
+        "output_tokens": 7600271,
+        "rates_rows_s": {
+          "standard": 613.0190796857463,
+          "batched": 610.5977045759428
+        },
+        "source_s": {
+          "standard": 0.4727863408625126,
+          "batched": 0.5332442186772823
+        },
+        "bake_and_read_s": {
+          "standard": 13.365,
+          "batched": 13.418
+        },
+        "speed_vs_control": {
+          "batched": 0.9960500819794307
+        }
+      },
+      "public": {
+        "rows": 100000,
+        "rank_bounds": [
+          [
+            0,
+            0,
+            49567,
+            49567
+          ],
+          [
+            1,
+            49567,
+            100000,
+            50433
+          ]
+        ],
+        "output_packs": 22345,
+        "output_tokens": 91192682,
+        "rates_rows_s": {
+          "standard": 1506.5005498727005,
+          "batched": 1501.9299800243311
+        },
+        "source_s": {
+          "standard": 5.497603444382548,
+          "batched": 5.583869466558099
+        },
+        "bake_and_read_s": {
+          "standard": 66.379,
+          "batched": 66.581
+        },
+        "speed_vs_control": {
+          "batched": 0.9969661014403509
+        }
+      }
+    },
+    "heldout_cold_speedup": 0.9960500819794307,
+    "public_cold_speedup": 0.9969661014403509
+  },
+  "evidence": [
+    "profiling/category-data-processing/webdataset/PROTOCOL.md",
+    "profiling/category-data-processing/webdataset/comparison-heldout-public.json",
+    "profiling/category-data-processing/webdataset/arms-heldout-public.tsv",
+    "profiling/category-data-processing/webdataset/comparison-edges.json",
+    "profiling/category-data-processing/webdataset/arm.py",
+    "profiling/category-data-processing/webdataset/runs",
+    "profiling/category-data-processing/independent/webdataset-edges.json",
+    "profiling/category-data-processing/independent/webdataset-heldout.json",
+    "profiling/category-data-processing/independent/webdataset-public.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All original UTF-8 contents and keys, every rank ID/mask, packed row and derived position/causal segment matched. TAR member names and bytes were independently opened using stdlib tarfile. Single-pair research clocks; both-window improvement gate missed."
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:31:20.975262+00:00",
+      "decision": "neutral"
+    }
+  ]
+}

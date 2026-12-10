@@ -1,0 +1,49 @@
+{
+  "id": "17788",
+  "lane": "offline-grpo",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "baseline-preparation",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Prepare the fixed offline-GRPO rollouts using the official configuration.",
+  "hypothesis": "Prepare the fixed offline-GRPO rollouts using the official configuration.",
+  "outcome": "verified-baseline",
+  "metrics": {
+    "canonical_rows_or_completions": 8192,
+    "seq": 6144,
+    "dp": 8,
+    "canonical_bytes": 16667755,
+    "canonical_sha256": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5",
+    "training_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/offline-grpo/results/17788/allocation.txt",
+    "profiling/cutedsl-b300/offline-grpo/results/17788/canonical-verified.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17788/data-build.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17788/instruments.sha256"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Complete post-build SHA-256 re-read matched the kit build and sidecar; actual immutable checkout and identical reference-kit tree verified. This is a prepared input, with no training speed measurement."
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:28:10.111403+00:00",
+      "decision": "source-correction",
+      "as_registered": {
+        "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+        "head": "f46dfdbb0bd1217101ed308fd449485d0602d01e"
+      },
+      "actual": {
+        "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+        "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+      },
+      "evidence": "profiling/cutedsl-b300/offline-grpo/results/17788/allocation.txt",
+      "note": "Original registration named the upstream kit. The actual checkout was a1cd; all reference-kit blobs are byte-identical across these commits."
+    },
+    {
+      "utc": "2026-12-10T08:28:10.186513+00:00",
+      "decision": "verified-baseline"
+    }
+  ]
+}

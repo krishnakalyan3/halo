@@ -1,0 +1,33 @@
+{
+  "id": "absent-adjacent-pairs",
+  "lane": "paper-techniques",
+  "registered_utc": "2026-12-10T08:26:29.338885+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "e89dbb0c0e8be0d3fe6a737c64d011d8208e1d6a0d1616f388037178b31dd709",
+  "change": "Skip HF BPE only when every adjacent symbol concatenation is absent from the live vocabulary.",
+  "hypothesis": "This sufficient condition may resolve at least 10% of native misses on each source with the existing vocabulary.",
+  "scope": "feasibility",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T08:28:48.093267+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "public_eligible_pct": 0.35902622263960127,
+    "heldout_eligible_pct": 0.26783391236474385,
+    "required_pct": 10,
+    "total_checked_ids": 4577274
+  },
+  "evidence": [
+    "profiling/paper-no-merge/README.md",
+    "profiling/paper-no-merge/results/public.json",
+    "profiling/paper-no-merge/results/heldout.json",
+    "profiling/paper-no-merge/independent.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "The independent verifier checked all 269,443 rule outputs, found an injective vocabulary, and reconciled both complete ID hashes, eligibility and denominators. Both sources miss the declared feasibility threshold."
+  }
+}

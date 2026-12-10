@@ -1,0 +1,63 @@
+{
+  "custom_metric": null,
+  "id": "17794",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T08:42:46.039289+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Measure stock Mistral offline GRPO EP8 at the kit's 6144x8 point on the verified rollouts.",
+  "hypothesis": "A full 100-step run establishes training fit, loss and completions/s/GPU for the fixed rollout data.",
+  "scope": "official-single-point",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T08:42:46.139081+00:00",
+      "event": "Slurm submission bound to existing experiment",
+      "job": "17794",
+      "original_source": {
+        "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+        "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+      },
+      "workspace_checkpoint": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "schedule_receipt": "profiling/cutedsl-b300/offline-grpo/schedules/17794.json",
+      "decision": "allocation-registered"
+    },
+    {
+      "utc": "2026-12-10T09:39:09.492926+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "stock_completions_per_s_per_gpu": 1.551407076538806,
+    "steady_completions": 6080,
+    "steady_seconds": 489.87787376577035,
+    "peak_allocated_gib": 240.8656096458435,
+    "peak_reserved_gib": 251.18359375,
+    "first_loss": -0.11551802605390549,
+    "last_loss": -0.15015184879302979,
+    "mean_loss": -0.15292823144234716,
+    "optimizer_steps": 100,
+    "rank_steps": 800,
+    "physical_rollout_entries": 8192,
+    "trained_samples": 6400,
+    "attended_tokens": 3123829,
+    "gpu_count": 8,
+    "source_commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/offline-grpo/schedules/17794.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17794/stock-readback.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17794/floor-manifest.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17794/stock-measure/measure.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17794/stock-measure/recording.json",
+    "profiling/cutedsl-b300/offline-grpo/results/17794/nccl.json",
+    "profiling/cutedsl-b300/independent/stock-17794.json",
+    "profiling/cutedsl-b300/independent/offline-17794-batches.json",
+    "profiling/cutedsl-b300/independent/offline-17794-expected.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent full audit verified all 8,192 real cached training entries, 74 original kit entries and all 800 GPU content/layout observations and optimizer events. A single stock EP8 launch trained at the fixed 6144x8 point; candidate policy quality and speed remain open."
+  },
+  "job": "17794"
+}

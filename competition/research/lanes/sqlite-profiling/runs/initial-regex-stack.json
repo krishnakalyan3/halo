@@ -1,0 +1,33 @@
+{
+  "custom_metric": null,
+  "id": "initial-regex-stack",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:05:34.545807+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "38bfb0c0eb2084b98a34d9938dc200aec48769a7",
+  "change": "Reduce the initial Oniguruma match stack from 160 frames to 16 with the existing growable implementation.",
+  "hypothesis": "Short matches spend CPU in regex allocation and copies, so a smaller starting capacity may improve complete worker throughput.",
+  "scope": "component",
+  "outcome": "failed",
+  "history": [
+    {
+      "utc": "2026-12-10T09:07:17.065171+00:00",
+      "decision": "failed"
+    }
+  ],
+  "metrics": {
+    "stock_arms_completed": 1,
+    "candidate_arms_completed": 0
+  },
+  "evidence": [
+    "profiling/profile-regex-stack/README.md",
+    "profiling/profile-regex-stack/tested-source.patch",
+    "profiling/profile-regex-stack/build-failure.log",
+    "profiling/profile-regex-stack/components/public-1-base.json",
+    "profiling/profile-regex-stack/components/public-1-head.log"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The candidate compilation failed before timing. The compiler reports a missing FILE declaration because the wrapper included regint.h before regexec.c requested stdio. No candidate rate exists."
+  }
+}

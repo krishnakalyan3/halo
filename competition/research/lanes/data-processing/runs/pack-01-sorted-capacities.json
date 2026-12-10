@@ -1,0 +1,71 @@
+{
+  "id": "pack-01-sorted-capacities",
+  "lane": "data-processing",
+  "registered_utc": "2026-12-10T08:26:38.595428+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "local-sorted-bfd-capacities",
+  "change": "Use a sorted capacity index inside the original BFD algorithm.",
+  "hypothesis": "Retain the same best-fit capacity, tie handling and output while reducing Python segment-tree work.",
+  "scope": "component",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T08:26:38.718890+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "scope": "one-core genuine TRL BFD packing component, full stage and official gain unmeasured",
+    "public": {
+      "clean_pair_ratios": [
+        1.6509500108200805,
+        1.6288724268183372,
+        1.6380939779103458
+      ],
+      "median_clean_pair_ratio": 1.6380939779103458,
+      "stock_wall_s": [
+        3.0162804536521435,
+        3.0104370079934597,
+        3.026228142902255
+      ],
+      "alternative_wall_s": [
+        1.8269968405365944,
+        1.84817236661911,
+        1.8474081363528967
+      ]
+    },
+    "heldout": {
+      "clean_pair_ratios": [
+        1.628187615754181,
+        1.5553457635119188,
+        1.5791563399833792
+      ],
+      "median_clean_pair_ratio": 1.5791563399833792,
+      "stock_wall_s": [
+        0.26596721448004246,
+        0.26493996381759644,
+        0.2654324397444725
+      ],
+      "alternative_wall_s": [
+        0.16335169970989227,
+        0.17034152150154114,
+        0.16808496601879597
+      ]
+    },
+    "existing_cpu16_pack_seconds": 0.65,
+    "existing_cpu16_bake_seconds": 12.943,
+    "fixed_service_upper_bound": 1.0528756202716993
+  },
+  "evidence": [
+    "profiling/category-data-processing/packing/PROTOCOL.md",
+    "profiling/category-data-processing/packing/README.md",
+    "profiling/category-data-processing/packing/summary-heldout-public.json",
+    "profiling/category-data-processing/packing/runs/public-cprofile.sqlite",
+    "profiling/category-data-processing/packing/runs/heldout-cprofile.sqlite",
+    "profiling/category-data-processing/packing/runs/edge-controls.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Six clean pairs, two separate cProfile passes and 120 edge controls. Every published pack and official output block matches on both inputs."
+  }
+}

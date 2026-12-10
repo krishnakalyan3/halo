@@ -1,0 +1,43 @@
+{
+  "custom_metric": null,
+  "id": "bounded-native-batches",
+  "lane": "data-processing",
+  "registered_utc": "2026-12-10T08:51:04.956307+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "local-native-batches-in-builder",
+  "change": "Feed native 256-row Arrow decoding into the accepted Halo HF builder, retaining its actual writer and historical cache contract.",
+  "hypothesis": "The isolated cold bare IPC benefit may transfer when both sources use official Arrow thread settings and the original builder and writer.",
+  "scope": "data-loader-diagnostic",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:02:50.225091+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "scope": "three fresh paired cold native loader calls on each of 100k public, 100k disjoint and 8193 disjoint subset, two physical CPUs",
+    "public_100k_speedup": 0.8175692077473931,
+    "disjoint_100k_speedup": 0.8297508618676664,
+    "disjoint_8193_speedup": 1.0915530245450062,
+    "public_disjoint_wins": [
+      0,
+      0
+    ],
+    "subset_wins": 2,
+    "full_bake_gate": false
+  },
+  "evidence": [
+    "profiling/category-data-processing/bare-ipc-builder/README.md",
+    "profiling/category-data-processing/bare-ipc-builder/summary.json",
+    "profiling/category-data-processing/bare-ipc-builder/contract.json",
+    "profiling/category-data-processing/bare-ipc-builder/historical-replay/verified.json",
+    "profiling/category-data-processing/bare-ipc-builder/historical-replay/disjoint100k-verified.json",
+    "profiling/category-data-processing/independent/bare-builder.json",
+    "profiling/category-data-processing/bare-ipc-builder/runs"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "18 cold loader calls matched all source values, published cache file and full DatasetInfo bytes, chunks, fingerprint and builder cast. Six reciprocal opposite-method warm cache reopens had zero decode/cast invocations."
+  }
+}

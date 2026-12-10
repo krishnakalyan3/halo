@@ -1,0 +1,224 @@
+{
+  "job": 17795,
+  "rank": 0,
+  "database_sha256": "79098cc95a4da6d10f6d334dec834fe17c797d92c7e1c2b3ac1406c37b438def",
+  "all_observed_device_active_us": 1883880.150390625,
+  "target_without_other_device_work_us": 230000.1748046875,
+  "target_overlapping_other_device_work_us": 0,
+  "exclusive_fraction_of_observed_active": 0.12208853878363582,
+  "full_optimizer_annotations": [
+    {
+      "step": 6,
+      "host_us": 337978.2626953125
+    },
+    {
+      "step": 7,
+      "host_us": 339345.890625
+    },
+    {
+      "step": 8,
+      "host_us": 338695.6064453125
+    }
+  ],
+  "per_op": [
+    {
+      "step": 6,
+      "cpu_op": "aten::add_",
+      "kernel_launches": 870,
+      "summed_device_us": 63587.8974609375
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::addcdiv_",
+      "kernel_launches": 435,
+      "summed_device_us": 33844.9228515625
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::addcmul_",
+      "kernel_launches": 435,
+      "summed_device_us": 25850.216796875
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::copy_",
+      "kernel_launches": 2,
+      "summed_device_us": 1.888671875
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::div",
+      "kernel_launches": 435,
+      "summed_device_us": 17705.9560546875
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::fill_",
+      "kernel_launches": 10,
+      "summed_device_us": 16.994140625
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::masked_fill_",
+      "kernel_launches": 8,
+      "summed_device_us": 20.09765625
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::mul",
+      "kernel_launches": 435,
+      "summed_device_us": 37925.0439453125
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::mul_",
+      "kernel_launches": 870,
+      "summed_device_us": 75495.734375
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::sqrt",
+      "kernel_launches": 435,
+      "summed_device_us": 17721.61328125
+    },
+    {
+      "step": 6,
+      "cpu_op": "aten::where",
+      "kernel_launches": 435,
+      "summed_device_us": 38755.220703125
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::add_",
+      "kernel_launches": 870,
+      "summed_device_us": 63577.623046875
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::addcdiv_",
+      "kernel_launches": 435,
+      "summed_device_us": 33825.806640625
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::addcmul_",
+      "kernel_launches": 435,
+      "summed_device_us": 25856.2958984375
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::copy_",
+      "kernel_launches": 2,
+      "summed_device_us": 1.9521484375
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::div",
+      "kernel_launches": 435,
+      "summed_device_us": 17696.732421875
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::fill_",
+      "kernel_launches": 10,
+      "summed_device_us": 17.154296875
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::masked_fill_",
+      "kernel_launches": 8,
+      "summed_device_us": 20.544921875
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::mul",
+      "kernel_launches": 435,
+      "summed_device_us": 37916.84765625
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::mul_",
+      "kernel_launches": 870,
+      "summed_device_us": 75498.935546875
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::sqrt",
+      "kernel_launches": 435,
+      "summed_device_us": 17726.7958984375
+    },
+    {
+      "step": 7,
+      "cpu_op": "aten::where",
+      "kernel_launches": 435,
+      "summed_device_us": 38735.3154296875
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::add_",
+      "kernel_launches": 870,
+      "summed_device_us": 63590.5341796875
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::addcdiv_",
+      "kernel_launches": 435,
+      "summed_device_us": 33824.26953125
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::addcmul_",
+      "kernel_launches": 435,
+      "summed_device_us": 25864.1201171875
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::copy_",
+      "kernel_launches": 2,
+      "summed_device_us": 1.9189453125
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::div",
+      "kernel_launches": 435,
+      "summed_device_us": 17709.318359375
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::fill_",
+      "kernel_launches": 10,
+      "summed_device_us": 17.6943359375
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::masked_fill_",
+      "kernel_launches": 8,
+      "summed_device_us": 20.509765625
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::mul",
+      "kernel_launches": 435,
+      "summed_device_us": 37922.1630859375
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::mul_",
+      "kernel_launches": 870,
+      "summed_device_us": 75494.43359375
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::sqrt",
+      "kernel_launches": 435,
+      "summed_device_us": 17736.3466796875
+    },
+    {
+      "step": 8,
+      "cpu_op": "aten::where",
+      "kernel_launches": 435,
+      "summed_device_us": 38745.583984375
+    }
+  ],
+  "scope": "Only rank zero during steps 6\u20138. Two original operations include work the fused kernel still performs."
+}

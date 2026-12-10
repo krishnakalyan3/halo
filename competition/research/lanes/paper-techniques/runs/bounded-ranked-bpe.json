@@ -1,0 +1,26 @@
+{
+  "id": "bounded-ranked-bpe",
+  "lane": "paper-techniques",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "component",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "6edeb3db27e38ba3011aab75c71aac5352c7c159",
+  "change": "Resolve deterministic BPE misses of at most eight original symbols from verified model ranks.",
+  "hypothesis": "Resolve deterministic BPE misses of at most eight original symbols from verified model ranks.",
+  "outcome": "rejected",
+  "metrics": {
+    "public_raw": 1.123899,
+    "heldout_raw": 1.106137,
+    "public_build_setup_encode": 0.931702,
+    "heldout_build_setup_encode": 0.936691
+  },
+  "evidence": [
+    "profiling/paper-short-bpe/independent/verified.json",
+    "profiling/paper-short-bpe/independent/component-gate.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent HF oracle matched both source windows and the guarded model cases. All ten measured cold pairs lost."
+  },
+  "history": []
+}

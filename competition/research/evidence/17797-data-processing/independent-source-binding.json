@@ -1,0 +1,20 @@
+{
+  "pass": true,
+  "mismatches": [],
+  "result_sha256": "de0ca45aee2b12f830e668158647d6b898ab61deeff95984982ffc5bae159fc1",
+  "commits": {
+    "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+    "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+  },
+  "independent_path": "profiling/category-data-processing/independent/17797.json",
+  "independent_source_sha256": "c68dfb6a25bafe1f3a18e73b81d93922e688e6b26eda15fab2dea6a9bed57fb8",
+  "geometry_sha256": "9d11951c9e24adf3c1cc195207288989a49fa079e3278e929a4bc0f97b4ee20c",
+  "kit_sha256": "c39aca9758bb2a4768b819cbb7fbe3c08332a33a8bffe69c249e75e2ce590b50",
+  "cross_node": {
+    "previous": 17785,
+    "previous_result_sha": "9705f2501b7098d7f59735ab312721ba21f821034269ca0cbca6a5bb60a6060f",
+    "same_ordered_batches_and_packed_geometry": true,
+    "previous_gain": 2.1868963918720543
+  },
+  "raw_archive_sha256": "720fef3a37282632224b22e0b2a13a2c346270cb9aa9a019fff40705d4232981"
+}

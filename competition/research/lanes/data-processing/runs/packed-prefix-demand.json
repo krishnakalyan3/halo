@@ -1,0 +1,44 @@
+{
+  "custom_metric": null,
+  "id": "packed-prefix-demand",
+  "lane": "data-processing",
+  "registered_utc": "2026-12-10T09:02:50.401079+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "research-private-bfd-prefix",
+  "change": "Materialize BFD's bounded prefix only in its owned worker scratch intermediates",
+  "hypothesis": "Drop terminal private materialization only if public fingerprints, cache bytes, alternate consumers and full outputs agree",
+  "scope": "Complete private baked raw-text BFD row on two physical cores",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:09:08.411004+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "scope": "two fresh edge bakes, 513 original rows, two workers, complete published state and separate nested public maps",
+    "stock_origin_ids": 14356,
+    "experimental_origin_ids": 2680,
+    "published_packs": 118,
+    "published_ids": 2637,
+    "nested_public_rows_affected": 8,
+    "nested_expected_ids_per_row": 110,
+    "nested_observed_ids_per_row": 8,
+    "heldout_timed_arms": 0,
+    "public_timed_arms": 0
+  },
+  "evidence": [
+    "profiling/category-data-processing/packed-prefix-demand/PROTOCOL.md",
+    "profiling/category-data-processing/packed-prefix-demand/edges-assessment.json",
+    "profiling/category-data-processing/packed-prefix-demand/runs",
+    "profiling/category-data-processing/packed-prefix-demand/census.json",
+    "profiling/category-data-processing/packed-prefix-demand/controls/verified.json",
+    "profiling/category-data-processing/packed-prefix-demand/independent/edge.json",
+    "profiling/category-data-processing/packed-prefix-demand/independent/README.md",
+    "profiling/category-data-processing/packed-prefix-demand/README.md"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The completed matched edge bakes changed persisted/reopened train fingerprints. A real reentrant application handler lost 102 public token IDs from each of eight nested rows; independent verifier reproduced both blockers. Diagnostic excluded before throughput timing."
+  }
+}

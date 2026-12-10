@@ -1,0 +1,30 @@
+{
+  "custom_metric": null,
+  "id": "17799",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T08:54:04.090155+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Prepare or verify canonical SFT inputs at every released sequence length.",
+  "hypothesis": "The original kit can provide all six pinned sequence datasets for the full SFT point sweep with complete file SHA and row-count verification.",
+  "scope": "baseline-preparation",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T08:54:04.178930+00:00",
+      "decision": "allocation-registered",
+      "job": "17799",
+      "scope": "Six data preparations, no training steps or performance score."
+    }
+  ],
+  "metrics": {},
+  "evidence": [
+    "profiling/cutedsl-b300/sft/schedules/17799.json",
+    "profiling/cutedsl-b300/sft/sweep_readback.py"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  },
+  "job": "17799"
+}

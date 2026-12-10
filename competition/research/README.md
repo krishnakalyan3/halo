@@ -1,0 +1,7 @@
+# Private Mistral research tracker
+
+The working table records the code change, comparison point, outcome and independent verification for each trial. The status table gives the measured gain for each lane and its scope. [Runs and decisions](RUNS.md) · [Lane status](lane-status.md)
+
+Each compressed TSV part contains its own header and newly recorded observations. The stable observation ID occurs once across all parts. Read the parts in sequence, skipping the first line of subsequent files. The tables retain timings, failed launches, untimed controls and registrations. The manifest includes the SHA-256 of each part, the full uncompressed workspace table, and its SQLite database. [Observation parts and digests](observations/manifest.json)
+
+Raw paths in the tables are relative to the experiment's workspace directory. The complete original evidence and SQLite databases are kept in the shared Halo workspace. The profile from Slurm 17795 is under `profiling/cutedsl-b300/sft/results/17795/dataloader/`. Its raw trace, event database and kernel timeline have distinct SHA-256 receipts. The live lane workflow registers a change before timing, runs the correctness controls, records the measured scope, and uses the unchanged comparator to promote eligible source. [Training-package inspiration](https://github.com/google-pytorch/tpu-agent-suite/blob/55e53ecce5b7c9cff7d2176b9170bdf32b7ea465/package/package.train.json)

@@ -1,0 +1,34 @@
+{
+  "custom_metric": null,
+  "id": "compatible-gradient-first-write",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T09:16:22.661928+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "0575e91bf58d404baa56bac31755b3cf63990f0d",
+  "change": "Keep the original additive matmul API call, specifying beta=0 only on the new first-write branch.",
+  "hypothesis": "Preserving normal additive callers fixes the two observed compatibility failures while retaining the profile-guided memory optimization.",
+  "scope": "component",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:17:50.556338+00:00",
+      "decision": "allocation-registered",
+      "job": "17805",
+      "evidence": "profiling/profile-head-first-write/compatible/gpu/schedules/17805.json"
+    }
+  ],
+  "metrics": {},
+  "evidence": [
+    "profiling/profile-head-first-write/compatible/README.md",
+    "profiling/profile-head-first-write/compatible/tested-source.patch",
+    "profiling/profile-head-first-write/compatible/gpu/schedules/17805.json",
+    "profiling/profile-head-first-write/compatible/gpu/source.json",
+    "profiling/profile-head-first-write/compatible/cpu-check.json",
+    "profiling/profile-head-first-write/compatible/cpu-suite.log"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  },
+  "job": "17805"
+}

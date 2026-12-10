@@ -1,0 +1,39 @@
+{
+  "custom_metric": null,
+  "id": "ascii-byte-spans",
+  "lane": "native-tokenization",
+  "registered_utc": "2026-12-10T08:51:03.449985+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "f2ea0fe1f7fdc3666de476103cb803b6784180d5",
+  "change": "Append identity spans in ByteLevel spelling while retaining the canonical lookup for all other bytes.",
+  "hypothesis": "Avoiding one C++ string append per printable ASCII byte may reduce the complete native tokenizer clock without added worker setup.",
+  "scope": "component",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:03:15.052492+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "public_raw_median": 1.008386080883412,
+    "public_cold_median": 0.9989278697416781,
+    "public_wins": 4,
+    "public_median_projected_6250_saved_s": 0.03751811645452108,
+    "heldout_raw_median": 1.0072963983090641,
+    "heldout_cold_median": 1.0001500446160103,
+    "heldout_wins": 5,
+    "heldout_median_projected_6250_saved_s": 0.031743355766593595
+  },
+  "evidence": [
+    "profiling/native-ascii-spans/README.md",
+    "profiling/native-ascii-spans/tested-source.patch",
+    "profiling/native-ascii-spans/independent/component-gate.json",
+    "profiling/native-ascii-spans/independent/head.json",
+    "profiling/native-ascii-spans/RESULTS.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent code and data checks covered all 256 byte symbols, 1,812 direct cases and 854 Mistral inputs. Every timing arm preserved the ordered HF IDs. The raw gains on both files fell below the preregistered 1.02× screen."
+  }
+}

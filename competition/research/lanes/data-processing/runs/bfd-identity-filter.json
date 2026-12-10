@@ -1,0 +1,48 @@
+{
+  "custom_metric": null,
+  "id": "bfd-identity-filter",
+  "lane": "data-processing",
+  "registered_utc": "2026-12-10T09:09:08.605113+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "research-bfd-identity-filter",
+  "change": "Elide only fully true non-null filters inside the normal TRL BFD component",
+  "hypothesis": "Profile distinct native Arrow kernels and recover filtering copies without changing raw caches or pack outputs",
+  "scope": "BFD packer component with complete accepted public and 8193 disjoint rows",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T09:20:18.411540+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "scope": "Local single-core TRL BFD component on 100000 public documents and 8193 disjoint documents; actual CPU16 full-row gain unmeasured",
+    "public_pack_speedup": 1.256996390941961,
+    "heldout_pack_speedup": 1.2931736650948018,
+    "wins": [
+      3,
+      3
+    ],
+    "filter_values_copied_stock_public": 200,
+    "filter_values_copied_stock_heldout": 18,
+    "published_groups_verified": 109,
+    "normal_bake_retained_rows": 2017,
+    "normal_bake_tokens": 45957,
+    "fresh_reciprocal_cache_processes": 6
+  },
+  "evidence": [
+    "profiling/category-data-processing/packing-identity-filter/PROTOCOL.md",
+    "profiling/category-data-processing/packing-identity-filter/README.md",
+    "profiling/category-data-processing/packing-identity-filter/summary.json",
+    "profiling/category-data-processing/packing-identity-filter/whole-stage-ceiling.json",
+    "profiling/category-data-processing/packing-identity-filter/runs",
+    "profiling/category-data-processing/packing-identity-filter/sliced-controls.json",
+    "profiling/category-data-processing/packing-identity-filter/independent/component.json",
+    "profiling/category-data-processing/packing-identity-filter/independent/bake.json",
+    "profiling/category-data-processing/packing-identity-filter/cache/verified.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All clean pairs, serialized group SHA values, independent source-attributed normal two-worker bake and bounded truncate-only behavior verified. Applying the same bypass to split-overflow is unsafe on nonzero-offset Arrow arrays. The one-core ratio is not a whole-row or official score. Each direction preserved two physical pack shards/fingerprints on full warm replay and repaired only a missing rank; 2/0/1 real workers in cold/warm/partial processes."
+  }
+}

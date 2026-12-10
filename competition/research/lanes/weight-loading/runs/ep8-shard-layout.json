@@ -1,0 +1,36 @@
+{
+  "custom_metric": null,
+  "id": "ep8-shard-layout",
+  "lane": "weight-loading",
+  "registered_utc": "2026-12-10T09:15:01.600932+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Count the original BF16 payload split by actual expert-range reads and ordinary replicated EP8 tensors.",
+  "hypothesis": "The tensor map can distinguish opportunities in repeated replicated reads from distributed expert slices before timing the real loader.",
+  "scope": "layout-analysis",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T09:17:50.674546+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "unique_payload_bytes": 238802597888,
+    "expert_bank_bytes": 231928233984,
+    "replicated_payload_bytes": 6874363904,
+    "per_rank_logical_read_bytes": 35865393152,
+    "all_ranks_logical_read_bytes": 286923145216,
+    "extra_replicated_logical_bytes": 48120547328
+  },
+  "evidence": [
+    "profiling/category-weight-loading/layout/README.md",
+    "profiling/category-weight-loading/layout/census.json",
+    "profiling/category-weight-loading/layout/independent.json",
+    "profiling/category-weight-loading/layout/independent.py"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent use of the published model headers and actual stock WeightPlanner reproduced all 6,120 key/rank decisions and eight observed loader logs. Logical read volume per rank was 33.402 GiB. No physical I/O, ready time or training gain measured in this analysis."
+  }
+}

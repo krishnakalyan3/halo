@@ -1,0 +1,25 @@
+{
+  "failed_as_observed": true,
+  "official_score": null,
+  "truthful_usable_all_ranks_ready_s": null,
+  "scheduler_accounting": "17796|FAILED|1:0",
+  "eligible_source": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "observer_sha256": "0d2ab24b6e9069d230fd7f0105862a78d6db8a734acb5d25dc46d222621248bc",
+  "postload_failure_ranks_observed_in_tracebacks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "all_ready_barrier_completed": true,
+  "proof": "The sole call at line 369 on each listed rank is after FileStore.wait on all eight post-synchronization readiness keys. Thus the eight policy loads reached the barrier. The observer writes timing/first-use receipts only after the first forward.",
+  "actual_first_use_failure": "FlashAttention requires FP16, BF16 or FP8 V; raw model evaluated without the ordinary mixed-precision wrapper while the reference uses FP32 masters.",
+  "first_forward_verified": false,
+  "persisted_rank_timings": 0,
+  "job_log_sha256": "3aa47d9a8add874603dc92b488ecd141dd40c6c091fe4ccb782b7e4d39aff5d1",
+  "input_setup_sha256": "1f5c50bdee602674108d879c9ecf7273ee4b0cdb021cda04085d93b4986030e0"
+}

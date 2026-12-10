@@ -1,0 +1,39 @@
+{
+  "custom_metric": null,
+  "id": "anchored-regex",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T08:47:42.184523+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "9e99bd439a945c9f64e87244ebaec0fb0b741ec7",
+  "change": "Use the match-at-position regex API at the cursor required by the existing native split loop.",
+  "hypothesis": "Bypassing an unneeded search step can reduce complete worker time without affecting original split/fallback behavior.",
+  "scope": "component",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T08:57:14.754158+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "public_raw_median": 1.0032181782416796,
+    "public_cold_median": 1.0011725519556303,
+    "public_wins": 4,
+    "public_median_projected_6250_saved_s": 0.02467549333050556,
+    "heldout_raw_median": 1.0064862185122547,
+    "heldout_cold_median": 0.9987595223240927,
+    "heldout_wins": 4,
+    "heldout_median_projected_6250_saved_s": 0.03330839436785027
+  },
+  "evidence": [
+    "profiling/profile-anchored-regex/README.md",
+    "profiling/profile-anchored-regex/hotspots.json",
+    "profiling/profile-anchored-regex/tested-source.patch",
+    "profiling/profile-anchored-regex/independent/component-gate.json",
+    "profiling/profile-anchored-regex/independent/head.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "The independent reviewer verified the pinned regex implementation, 24 regexes × 135 inputs, all 9,050 accepted match boundaries and 966 fallbacks. Median raw gains missed the 1.02× threshold on both real datasets."
+  }
+}

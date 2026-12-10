@@ -1,0 +1,27 @@
+{
+  "id": "17776",
+  "lane": "native-tokenization",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "f6775d40a5c5ed1f61567980d4623cb6b8f3ee9f",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Build an exact native byte-level worker and return vocabulary hits directly.",
+  "hypothesis": "Build an exact native byte-level worker and return vocabulary hits directly.",
+  "outcome": "accepted",
+  "metrics": {
+    "official_gain": 1.3143446918431023,
+    "base_rate": 6717020.235078531,
+    "head_rate": 8828479.890978174,
+    "noise_margin": 0.05149203642151533,
+    "raw_ratio": 1.3143446918431023
+  },
+  "evidence": [
+    "competition/artifacts/17776-source-built-worker-vs-incumbent/result.json",
+    "competition/profiling/official-tokenization-audit/17776.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent replay matched all 12 cold launches, 391 ID blocks and reference-kit provenance."
+  },
+  "history": []
+}

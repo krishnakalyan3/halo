@@ -1,0 +1,44 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/oneshot-regex-stack/PROTOCOL.md": "d35edd762e80ae0608de223aeee2bbddbe382a0e5f701e02347e35325dc165a0"
+  },
+  "id": "oneshot-regex-stack",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:40:03.693772+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "9e9dde42dad3d5de2b08db1f39d6c72d598393a4",
+  "change": "Use anchored onig_match and skip one terminal stack transfer only for a successful automatic one-shot VM stack",
+  "hypothesis": "Removing the copy/free can improve raw IDs and amortize even a fresh build on each window",
+  "scope": "Local CPU3, two 2048-document windows, five fresh pairs each",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T09:48:12.509562+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "public_median_raw_speedup": 1.1593952066289468,
+    "public_median_cold_speedup": 1.0300527885174975,
+    "public_raw_wins": 5,
+    "public_verified_token_count": 2273521,
+    "heldout_median_raw_speedup": 1.159098129207034,
+    "heldout_median_cold_speedup": 1.0297608335395863,
+    "heldout_raw_wins": 5,
+    "heldout_verified_token_count": 2303753
+  },
+  "evidence": [
+    "profiling/oneshot-regex-stack/PROTOCOL.md",
+    "profiling/oneshot-regex-stack/arms.tsv",
+    "profiling/oneshot-regex-stack/summary.json",
+    "profiling/oneshot-regex-stack/source.patch",
+    "profiling/oneshot-regex-stack/counters-anchored.json",
+    "profiling/oneshot-regex-stack/counters-oneshot.json",
+    "profiling/oneshot-regex-stack/independent/verified.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent 30-pattern original-HF differential, capture/fallback and sanitized C lifecycle checks all passed. Every primary launch checked original scalar IDs, exact loaded libraries and empty cold build scratch. Component gate derived from the 20 registered arms."
+  }
+}

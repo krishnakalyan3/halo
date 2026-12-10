@@ -1,0 +1,59 @@
+{
+  "scope": "local 100k full CPU16 tokenization stage, compared to accepted a1cd",
+  "summary": {
+    "public": {
+      "pairs": [
+        {
+          "stage_ratio": 1.0003975610150142,
+          "process_ratio": 1.1209299178064596
+        },
+        {
+          "stage_ratio": 1.0298410801842661,
+          "process_ratio": 0.971866313241893
+        },
+        {
+          "stage_ratio": 1.174453602840429,
+          "process_ratio": 1.1644208420228133
+        }
+      ],
+      "stage_median_ratio": 1.0298410801842661,
+      "process_median_ratio": 1.1209299178064596,
+      "wins": 3,
+      "pass_gate": true,
+      "reference_content_sha256": "2302182d59ddcbff38381957cfbe464e72e473f94ac58835da16a0c783154a82",
+      "reference_joint_sha256": "77ce66b82dd62197f8ead135b00dc3a62d07d7a0092c925f7fe0243e6ce66314"
+    },
+    "heldout": {
+      "pairs": [
+        {
+          "stage_ratio": 1.0763568945179096,
+          "process_ratio": 1.073060777328576
+        },
+        {
+          "stage_ratio": 1.0790396416444157,
+          "process_ratio": 1.1326196496045646
+        },
+        {
+          "stage_ratio": 1.0862666296740753,
+          "process_ratio": 1.1127036262308965
+        }
+      ],
+      "stage_median_ratio": 1.0790396416444157,
+      "process_median_ratio": 1.1127036262308965,
+      "wins": 3,
+      "pass_gate": true,
+      "reference_content_sha256": "ae51eab397a7c69de0c9eebd69ce456aad2eb04dbb25b230d3ad9c79ea655b00",
+      "reference_joint_sha256": "19eca09049ad8a1e48ff879d582abfe7173d040093e226e47be4561b9b64b1f7"
+    }
+  },
+  "qualifies_for_official_comparison": true,
+  "matched_per_launch": {
+    "ordered_id_blocks": 391,
+    "ordered_id_and_mask_blocks": 391,
+    "actual_workers": 16
+  },
+  "source_hashes": {
+    "base": "89108c325411fe010dde51a1f2134bb1baf9c8863bd42ddcbb999eb6589371fa",
+    "head": "bb23196dec9ed7c0a0e4ec371a4eee04f2234934c9fe6c807bfc306923f590e7"
+  }
+}

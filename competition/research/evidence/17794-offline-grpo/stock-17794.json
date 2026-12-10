@@ -1,0 +1,49 @@
+{
+  "pass": true,
+  "job": "17794",
+  "source_export": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "source_recording_field": null,
+  "image": "sha256:88667eba8701a234a6bf2693159c26e687841e4d905132c2875c8c024739e6e9",
+  "real_gpus": [
+    "25420cd4-e9c9-82ea-a733-2f1f3615c17a",
+    "bc9f6238-f50e-28d8-6681-379316b39592",
+    "abf96dbc-dd94-7115-1b03-8a5d9caee950",
+    "bdedfef4-3cf6-9972-3285-71587d9bc61d",
+    "379076d4-7abe-9dff-6a73-7f8ed1fa528b",
+    "a6869c7f-ae97-694c-3e87-10fa996da570",
+    "7e6bf398-c867-7120-7898-68aa55d3ae1b",
+    "e844c93a-5254-8b4c-f7ef-6fac3a04f1f0"
+  ],
+  "kit_files": 74,
+  "kit_sha256": "c39aca9758bb2a4768b819cbb7fbe3c08332a33a8bffe69c249e75e2ce590b50",
+  "actual_data_sha256": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5",
+  "row": "mistral-small-4-offline-grpo-ep8",
+  "point": "6144x8",
+  "common_from_step": 6,
+  "steps": 100,
+  "distinct_ranks": 8,
+  "batch_digests": 800,
+  "batch_digests_sha256": "cf81a8c6f05531ce63a2fdb6d7cab0dce8c422caae6089f70fcd999bec87f5b0",
+  "check_rows": {
+    "canonical_rollouts": true,
+    "aggregate_grouped_microbatch_digests": 800,
+    "row_label_oracle": "Original kit supplies no REF_CANON for raw rollout groups."
+  },
+  "steady_count": 6080,
+  "steady_wall_s": 489.87787376577035,
+  "rate_per_gpu": 1.551407076538806,
+  "unit": "samples/s/GPU",
+  "launch_wall_s": 706.8,
+  "peak_allocated_gib": 240.8656096458435,
+  "peak_reserved_gib": 251.18359375,
+  "first_step_s": 181.35090899467468,
+  "ready_for_measured_window_s": 201.97999596595764,
+  "mean_loss": -0.15292823144234716,
+  "first_last_loss": [
+    -0.11551802605390549,
+    -0.15015184879302979
+  ],
+  "record_sha256": "0def329162dd3f13a4a5f122c2880c98baa6563b77948bded9eecf9fd176cef5",
+  "measure_sha256": "a1b9ee3b27888408b0b1a6385b3a5419f8292f186b5257780df91e7f9172cb26",
+  "scope": "One original point on eight B300s. No comparative result, candidate speedup or gain. Standalone git archive omits .git and so recorder source field is null; allocation, launcher and 74 kit files bind the source."
+}

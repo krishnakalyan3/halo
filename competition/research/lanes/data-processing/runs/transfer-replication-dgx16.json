@@ -1,0 +1,54 @@
+{
+  "custom_metric": null,
+  "id": "transfer-replication-dgx16",
+  "lane": "data-processing",
+  "registered_utc": "2026-12-10T08:36:04.269779+00:00",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Replicate the frozen packed-data transfer on dgx16 with the unchanged image and read-only checkouts.",
+  "hypothesis": "The accepted a1cd source beats public stock on complete ordered packed rows/s a second time, with all five cold pairs and both warmups verified.",
+  "scope": "official-row",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T08:43:15.353661+00:00",
+      "decision": "in-progress"
+    },
+    {
+      "utc": "2026-12-10T09:55:25.242737+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "official_gain": 2.19691484338108,
+    "raw_ratio": 2.19691484338108,
+    "base_rows_per_second": 3582.431754675073,
+    "head_rows_per_second": 7870.297497245396,
+    "noise_margin": 0.09169289961400917,
+    "pair_ratios": [
+      2.2664826242286455,
+      2.1066758430832757,
+      2.245099640640314,
+      2.2345348654179125,
+      2.229044231364058
+    ],
+    "packed_output_rows": 22345,
+    "output_tokens": 91192682,
+    "ordered_digest_blocks": 88
+  },
+  "evidence": [
+    "profiling/category-data-processing/17797/registration.json",
+    "profiling/category-data-processing/17797/submitted.sbatch",
+    "profiling/category-data-processing/paired-preflight.json",
+    "profiling/category-data-processing/audit-preflight.json",
+    "profiling/category-data-processing/17797/result.json",
+    "profiling/category-data-processing/17797/receipts.tar.gz",
+    "profiling/category-data-processing/17797/packed-audit.json",
+    "profiling/category-data-processing/17797/independent-source-binding.json",
+    "profiling/category-data-processing/independent/17797.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent second-node verification matched the exact result source, 12 complete launches, original kit and ordered hashes for every packed token and segment. Five measured pairs all favored the already tested source. This run independently replicates the stock-to-a1cd gain on dgx16."
+  }
+}

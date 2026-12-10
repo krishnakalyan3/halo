@@ -1,0 +1,27 @@
+{
+  "id": "17777",
+  "lane": "native-tokenization",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Direct stock comparison for the source-built native worker.",
+  "hypothesis": "Direct stock comparison for the source-built native worker.",
+  "outcome": "verified-baseline",
+  "metrics": {
+    "official_gain": 2.3608613933774047,
+    "base_rate": 3834480.955506498,
+    "head_rate": 9052678.051496193,
+    "noise_margin": 0.10241896803718487,
+    "raw_ratio": 2.3608613933774047
+  },
+  "evidence": [
+    "competition/artifacts/17777-source-built-worker-vs-stock/result.json",
+    "competition/profiling/official-tokenization-audit/17777.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "The preselected dgx14 comparison and ordered output hashes were independently reproduced."
+  },
+  "history": []
+}

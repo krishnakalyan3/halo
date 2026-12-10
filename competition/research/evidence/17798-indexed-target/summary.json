@@ -1,0 +1,206 @@
+{
+  "scope": "one-B300 ordinary full checkpoint output head fwd/bwd, including both gradients; seeded hidden states",
+  "sources": {
+    "base": {
+      "sha": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "halo_git_tree": "01a901b1a07c93bfc959258f90b1d0ec047a8070",
+      "file_sha256": "ae15b347af14b8ff2a5428e8518a6827532c6b97e4bf7d0fd7925ccd18ec7187"
+    },
+    "head": {
+      "sha": "8b017d544e4683b4676ee9b8cb2248bbdd960e8c",
+      "halo_git_tree": "d9e70219f7b42507ea5b0959b5c073eb1d8f46cd",
+      "file_sha256": "d7b476445f6af8c0a180caa0b4898d2a1d74c999d27936d27e21ea2b4b21bef0"
+    }
+  },
+  "shapes": {
+    "128": {
+      "pairs": [
+        {
+          "ordinal": 1,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.1864804193553071,
+          "cuda_interval_ms": 1.2152812647779432
+        },
+        {
+          "ordinal": 2,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 1.145671283963772,
+          "cuda_interval_ms": 1.1233586650154797
+        },
+        {
+          "ordinal": 3,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.1001429503779028,
+          "cuda_interval_ms": 1.126793764917347
+        },
+        {
+          "ordinal": 4,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 1.1353456244974827,
+          "cuda_interval_ms": 1.113666222725289
+        },
+        {
+          "ordinal": 5,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.1208571884520777,
+          "cuda_interval_ms": 1.1482546113090026
+        },
+        {
+          "ordinal": 6,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 1.1361985746142005,
+          "cuda_interval_ms": 1.1138760050573413
+        },
+        {
+          "ordinal": 7,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.1125003286680843,
+          "cuda_interval_ms": 1.1404459497600903
+        },
+        {
+          "ordinal": 8,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 1.1215805700552353,
+          "cuda_interval_ms": 1.0990732538847008
+        },
+        {
+          "ordinal": 9,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.131859234017478,
+          "cuda_interval_ms": 1.159758036742027
+        }
+      ],
+      "wall_ms": {
+        "median_paired_base_over_head": 1.131859234017478,
+        "base_slower_count": 9
+      },
+      "cuda_interval_ms": {
+        "median_paired_base_over_head": 1.126793764917347,
+        "base_slower_count": 9
+      },
+      "passes_primary_gate": true
+    },
+    "512": {
+      "pairs": [
+        {
+          "ordinal": 1,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9066843538603535,
+          "cuda_interval_ms": 0.8856652212954208
+        },
+        {
+          "ordinal": 2,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9292041265316163,
+          "cuda_interval_ms": 0.9479652905075848
+        },
+        {
+          "ordinal": 3,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9365689962414742,
+          "cuda_interval_ms": 0.9138505574610425
+        },
+        {
+          "ordinal": 4,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9330230204207511,
+          "cuda_interval_ms": 0.9489712544628583
+        },
+        {
+          "ordinal": 5,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.926788725838941,
+          "cuda_interval_ms": 0.9044809361409312
+        },
+        {
+          "ordinal": 6,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9262141408469261,
+          "cuda_interval_ms": 0.9451449539982516
+        },
+        {
+          "ordinal": 7,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.93381830639737,
+          "cuda_interval_ms": 0.9114055301717049
+        },
+        {
+          "ordinal": 8,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9319013539996085,
+          "cuda_interval_ms": 0.9514746763863545
+        },
+        {
+          "ordinal": 9,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9362094553372965,
+          "cuda_interval_ms": 0.9118427919230151
+        }
+      ],
+      "wall_ms": {
+        "median_paired_base_over_head": 0.9319013539996085,
+        "base_slower_count": 0
+      },
+      "cuda_interval_ms": {
+        "median_paired_base_over_head": 0.9138505574610425,
+        "base_slower_count": 0
+      },
+      "passes_primary_gate": false
+    }
+  },
+  "both_shapes_pass": false
+}

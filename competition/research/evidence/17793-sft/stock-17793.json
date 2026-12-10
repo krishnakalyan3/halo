@@ -1,0 +1,51 @@
+{
+  "pass": true,
+  "job": "17793",
+  "source_export": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "source_recording_field": null,
+  "image": "sha256:88667eba8701a234a6bf2693159c26e687841e4d905132c2875c8c024739e6e9",
+  "real_gpus": [
+    "25420cd4-e9c9-82ea-a733-2f1f3615c17a",
+    "bc9f6238-f50e-28d8-6681-379316b39592",
+    "abf96dbc-dd94-7115-1b03-8a5d9caee950",
+    "bdedfef4-3cf6-9972-3285-71587d9bc61d",
+    "379076d4-7abe-9dff-6a73-7f8ed1fa528b",
+    "a6869c7f-ae97-694c-3e87-10fa996da570",
+    "7e6bf398-c867-7120-7898-68aa55d3ae1b",
+    "e844c93a-5254-8b4c-f7ef-6fac3a04f1f0"
+  ],
+  "kit_files": 74,
+  "kit_sha256": "c39aca9758bb2a4768b819cbb7fbe3c08332a33a8bffe69c249e75e2ce590b50",
+  "actual_data_sha256": "56e488d12b7a8d4cb114d98c79ddb48e92def94b21d4796a929fbff80f45694b",
+  "row": "mistral-small-4-sft-ep8",
+  "point": "1024x1",
+  "common_from_step": 6,
+  "steps": 25,
+  "distinct_ranks": 8,
+  "batch_digests": 200,
+  "batch_digests_sha256": "0a4dc159f0c7b27c305c9b96b0fd6b5f951643a762ef88ae621b6db86b01fd14",
+  "check_rows": {
+    "rows_checked": 200,
+    "rows_missing": 0,
+    "label_mismatches": 0,
+    "first_label_mismatches": [],
+    "result": "exact match"
+  },
+  "steady_count": 163840,
+  "steady_wall_s": 18.680341553408653,
+  "rate_per_gpu": 1096.3396970791982,
+  "unit": "tokens/s/GPU",
+  "launch_wall_s": 882.7,
+  "peak_allocated_gib": 233.16567707061768,
+  "peak_reserved_gib": 244.376953125,
+  "first_step_s": 841.6732425689697,
+  "ready_for_measured_window_s": 845.7866811752319,
+  "mean_loss": 0.9784252500534057,
+  "first_last_loss": [
+    1.063822865486145,
+    1.0840256214141846
+  ],
+  "record_sha256": "61aa00f2826f10a32c0c93c2c9af8532aa9210b7db476ad3684795a5453fe0a6",
+  "measure_sha256": "40c4a86cd082b70f00474a39100aaa09302c84503979a1e7b46e489f3df24fea",
+  "scope": "One original point on eight B300s. No comparative result, candidate speedup or gain. Standalone git archive omits .git and so recorder source field is null; allocation, launcher and 74 kit files bind the source."
+}

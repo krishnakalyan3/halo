@@ -1,0 +1,224 @@
+{
+  "job": "17785",
+  "category": "mistral-small-4-data-processing-cpu16",
+  "transfer_mechanism": "stock vs existing a1cd tokenizer and source-loader changes, with the same packed BFD path",
+  "result_sha256": "9705f2501b7098d7f59735ab312721ba21f821034269ca0cbca6a5bb60a6060f",
+  "verdict": {
+    "gain": 2.1868963918720543,
+    "points_measured": 1,
+    "points_outside_noise": 1,
+    "points_fit_on_head_only": [],
+    "failed": [],
+    "pass": true
+  },
+  "noise_margin": 0.09697262821214618,
+  "within_noise": false,
+  "sides": {
+    "base": {
+      "commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+      "rates": [
+        3536.5681143018815,
+        3423.719528896193,
+        3443.76334458296,
+        3532.944709415298,
+        3577.945543668825
+      ],
+      "official_rate": 3532.944709415298,
+      "bake_s": [
+        28.276,
+        29.208,
+        29.038,
+        28.305,
+        27.949
+      ],
+      "median_bake_s": 28.305,
+      "rate_unit": "input rows/s",
+      "launch_s": 46.6,
+      "cpu_share": 0.6841127892598482,
+      "median_stage_s": {
+        "load": 4.031,
+        "map operation (tokenizing train)": 17.517,
+        "filter operation (filtering train)": 5.55,
+        "packing the train split": 0.733,
+        "write": 0.447
+      },
+      "per_run_stage_s": [
+        {
+          "load": 3.853,
+          "map operation (tokenizing train)": 17.517,
+          "filter operation (filtering train)": 5.708,
+          "packing the train split": 0.73,
+          "write": 0.456
+        },
+        {
+          "load": 3.892,
+          "map operation (tokenizing train)": 18.493,
+          "filter operation (filtering train)": 5.638,
+          "packing the train split": 0.733,
+          "write": 0.439
+        },
+        {
+          "load": 4.047,
+          "map operation (tokenizing train)": 18.407,
+          "filter operation (filtering train)": 5.482,
+          "packing the train split": 0.654,
+          "write": 0.44
+        },
+        {
+          "load": 4.031,
+          "map operation (tokenizing train)": 17.509,
+          "filter operation (filtering train)": 5.547,
+          "packing the train split": 0.75,
+          "write": 0.457
+        },
+        {
+          "load": 4.104,
+          "map operation (tokenizing train)": 17.099,
+          "filter operation (filtering train)": 5.55,
+          "packing the train split": 0.736,
+          "write": 0.447
+        }
+      ]
+    },
+    "head": {
+      "commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "rates": [
+        7546.600256584409,
+        7726.184037703778,
+        8354.21888053467,
+        7694.675284702986,
+        8032.773716764399
+      ],
+      "official_rate": 7726.184037703778,
+      "bake_s": [
+        13.251,
+        12.943,
+        11.97,
+        12.996,
+        12.449
+      ],
+      "median_bake_s": 12.943,
+      "rate_unit": "input rows/s",
+      "launch_s": 30.0,
+      "cpu_share": 0.5572820483225608,
+      "median_stage_s": {
+        "load": 2.693,
+        "map operation (tokenizing train)": 9.225,
+        "packing the train split": 0.65,
+        "write": 0.442
+      },
+      "per_run_stage_s": [
+        {
+          "load": 2.693,
+          "map operation (tokenizing train)": 9.382,
+          "packing the train split": 0.65,
+          "write": 0.455
+        },
+        {
+          "load": 2.698,
+          "map operation (tokenizing train)": 9.225,
+          "packing the train split": 0.642,
+          "write": 0.305
+        },
+        {
+          "load": 2.441,
+          "map operation (tokenizing train)": 8.376,
+          "packing the train split": 0.64,
+          "write": 0.442
+        },
+        {
+          "load": 2.728,
+          "map operation (tokenizing train)": 9.242,
+          "packing the train split": 0.651,
+          "write": 0.304
+        },
+        {
+          "load": 2.539,
+          "map operation (tokenizing train)": 8.713,
+          "packing the train split": 0.677,
+          "write": 0.451
+        }
+      ]
+    }
+  },
+  "packed_rows": 22345,
+  "packed_tokens": 91192682,
+  "packed_content_sha256": "89efddbd0d516ae1ad15d18e00bcb2a882e80af2f522a72263dbad0a57e27fc6",
+  "ordered_blocks": 88,
+  "derived_geometry_sha256": {
+    "ids": "0ec4d217d34e31821332ccf38446437797cfa8d5296fc75f51b1a42c1a39e379",
+    "row_lengths": "a5d5f9d251332c9f35b81dd42a77c6f84edeebd7e24e25f1d361b8cd4fdb663b",
+    "segment_lengths": "b7eba11e2260436d3ad4f01945e41c738437464e6bd355e86cee7589990146ec",
+    "position_ids": "8be7edb47d857f23c57b915769883a712412fb00d2405743e0a8d71debe4f1e3",
+    "causal_visible_prefix_lengths": "a4d869a03fdeb7819326472bc56b65cd2a170a34055747a126df9b89afb5e842"
+  },
+  "all_base_head_geometry_equal": true,
+  "official_checks": {
+    "inputs": {
+      "pass": true,
+      "base": {
+        "tokenizer_sha256": "c97c4d00511df22846e9a39c2f164de0716f63188ad7874fe29e67283920110c",
+        "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+        "workers": 16,
+        "cpus_pinned": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "digest_columns": [
+          "input_ids",
+          "seq_lengths"
+        ]
+      },
+      "repeats": {}
+    },
+    "batch_digests": {
+      "pass": true,
+      "problems": []
+    },
+    "cold_launches": {
+      "limit": 4.0,
+      "base": {
+        "warm_up_s": 28.012,
+        "measured_median_s": 28.305,
+        "ratio": 0.99,
+        "warm_up_launch_s": 44.9
+      },
+      "head": {
+        "warm_up_s": 12.167,
+        "measured_median_s": 12.943,
+        "ratio": 0.94,
+        "warm_up_launch_s": 30.9
+      },
+      "problems": [],
+      "pass": true
+    },
+    "whole_launch": {
+      "clock_saved_s": 15.36,
+      "launch_saved_s": 16.6,
+      "needed_s": 1.52,
+      "margin_s": 15.08,
+      "problems": [],
+      "pass": true
+    }
+  },
+  "source_manifest": {
+    "when_utc": "2026-12-10T08:14:17.836131+00:00",
+    "changed": "post-clock training dataset path from output to output/prepared for two arms, before comparator finished; no clock/launcher/source change",
+    "as_submitted_sha256": "b16d3d6688fd225c32d94db32d398153019531e3aa92b252282037e802d80133",
+    "active_sha256": "a6764cd6e5e6537411d15b52b49c593410097ee2f9ad416dd1279eaf334087a2"
+  }
+}

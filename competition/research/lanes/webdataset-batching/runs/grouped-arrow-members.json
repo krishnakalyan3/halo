@@ -1,0 +1,51 @@
+{
+  "custom_metric": null,
+  "id": "grouped-arrow-members",
+  "lane": "webdataset-batching",
+  "registered_utc": "2026-12-10T08:37:35.758122+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "local-grouped-arrow-ipc",
+  "change": "Encode 256 ordered source rows in one Arrow IPC record batch per WebDataset TAR member and compare against directly usable Arrow IPC.",
+  "hypothesis": "Changing TAR membership granularity should cut member-level Python work sufficiently to improve whole cold packed preparation even after paying conversion.",
+  "scope": "data-loader-diagnostic",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T08:51:28.703760+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "scope": "complete 2-core a1cd packed bake on 8193 held-out documents, three fresh five-arm rounds",
+    "heldout_cold_tar_speedup": 1.0219341222582348,
+    "heldout_warm_tar_speedup": 1.0610792192881746,
+    "heldout_cold_plain_ipc_speedup": 1.073645866328793,
+    "heldout_warm_plain_ipc_speedup": 1.0872493985565357,
+    "median_input_rows_s": {
+      "parquet": 604.2926685351822,
+      "bare-cold": 637.0917573872473,
+      "bare-warm": 653.6620392532312,
+      "tar-cold": 617.5472978065878,
+      "tar-warm": 650.4962286621675
+    },
+    "bake_wins": 2,
+    "source_wins": 0,
+    "full_public_gate": false,
+    "full_public_arms": 0
+  },
+  "evidence": [
+    "profiling/category-data-processing/webdataset/grouped-arrow/PROTOCOL.md",
+    "profiling/category-data-processing/webdataset/grouped-arrow/heldout-gate.json",
+    "profiling/category-data-processing/webdataset/grouped-arrow/heldout-arms.tsv",
+    "profiling/category-data-processing/webdataset/grouped-arrow/README.md",
+    "profiling/category-data-processing/webdataset/grouped-arrow/source.json",
+    "profiling/category-data-processing/webdataset/grouped-arrow/runs",
+    "profiling/category-data-processing/independent/grouped-heldout.json",
+    "profiling/category-data-processing/webdataset/grouped-arrow/heldout-source-profiles.json",
+    "profiling/category-data-processing/webdataset/grouped-arrow/profiles-before-offline-fix/summary.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All 15 fresh bakes, original files, 33-member payloads and schemas across five shards in each round, actual two-worker IDs/masks, ordered 1,861 packs and all 7,600,271 output tokens passed the external verifier. Cold source route lost every paired comparison, so the preregistered public expansion did not qualify."
+  }
+}

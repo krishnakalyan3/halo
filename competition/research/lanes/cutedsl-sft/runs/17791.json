@@ -1,0 +1,52 @@
+{
+  "id": "17791",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T08:29:51.375369+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "4aeb533a47b40aef2e0b37d1fd702e22c83738e28e059b3b5b7f593f3056ade9",
+  "change": "Use CuTe packed BF16 SwiGLU inside the normal grouped Mistral expert FFN on B300.",
+  "hypothesis": "Real layer-zero rank-local expert weights can keep hidden/parameter gradients and the first AdamW update within the declared tolerances while improving total forward/backward at 256 and 2048 routed rows.",
+  "scope": "gpu-component",
+  "outcome": "neutral",
+  "history": [
+    {
+      "utc": "2026-12-10T08:29:51.492329+00:00",
+      "decision": "source-frozen",
+      "manifest_sha256": "4aeb533a47b40aef2e0b37d1fd702e22c83738e28e059b3b5b7f593f3056ade9",
+      "files": {
+        "halo/kernels/fused_glu.py": "fb14bfdfe24e4e76593512ffa39fbe617d726e96bac78a18c7d120da610965e5",
+        "halo/kernels/cute_packed_silu.py": "24dd9ad12c5cdb563ec22f1990cd1231d390b2b8bb80262698ec37fc9effd5c0"
+      }
+    },
+    {
+      "utc": "2026-12-10T09:09:17.836803+00:00",
+      "decision": "neutral"
+    }
+  ],
+  "metrics": {
+    "rows_256_full_wall_ratio": 1.0159419586317973,
+    "rows_2048_full_wall_ratio": 1.0061708686241648,
+    "rows_256_winning_pairs": 2,
+    "rows_2048_winning_pairs": 1,
+    "fresh_processes": 4,
+    "timed_complete_ffn_intervals": 72,
+    "stock_oracle_gradient_l2_max": 5.769551518179748e-05,
+    "training_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/expert-block/implementation/manifest.json",
+    "profiling/cutedsl-b300/sft/expert-block/README.md",
+    "profiling/cutedsl-b300/sft/expert-block/run.sbatch",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/audit.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/1-stock.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/1-candidate.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/2-candidate.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/2-stock.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/dispatch.json",
+    "profiling/cutedsl-b300/sft/expert-block/results/17791/instruments.sha256"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Checked both immutable production source hashes, 10 dispatch cases, all 72 timings and eight cold calls, full output, hidden and two master-weight gradients, and one clipped fused AdamW parameter step on both candidate processes. A second stock process matched every retained float. No consistent gain at 2048 rows, so no candidate training sweep is justified by these measurements."
+  }
+}

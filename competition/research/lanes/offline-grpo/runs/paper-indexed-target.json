@@ -1,0 +1,64 @@
+{
+  "custom_metric": null,
+  "id": "paper-indexed-target",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T08:39:34.580679+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "8b017d544e4683b4676ee9b8cb2248bbdd960e8c",
+  "change": "Gather the single selected logit per row directly from each FP32 vocabulary tile; retain full softmax and gradients.",
+  "hypothesis": "Indexed selection may reduce forward work enough to improve complete genuine output-head forward/backward at both measured sizes.",
+  "scope": "component",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T08:48:00.445503+00:00",
+      "decision": "gpu-protocol-prepared",
+      "source_manifest_sha256": "d327bfd5308491fff90f0f2ebb0777e06cc438fcdbb763ce0363e9a77e3901b9",
+      "gate": "Both 128 and 512 rows: ≥7/9 paired wins and ≥1.02× median synchronized wall, with full-byte output/hidden/weight gradient checks."
+    },
+    {
+      "utc": "2026-12-10T08:48:29.541918+00:00",
+      "decision": "allocation-registered",
+      "job": "17798",
+      "evidence": "profiling/paper-indexed-head/gpu/schedules/17798.json"
+    },
+    {
+      "utc": "2026-12-10T09:56:11.548486+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "wall_median_speedups": {
+      "128": 1.131859234017478,
+      "512": 0.9319013539996085
+    },
+    "wall_wins": {
+      "128": 9,
+      "512": 0
+    },
+    "cuda_median_speedups": {
+      "128": 1.126793764917347,
+      "512": 0.9138505574610425
+    },
+    "warm_operations": 36,
+    "component_advances": false
+  },
+  "evidence": [
+    "profiling/paper-indexed-head/README.md",
+    "profiling/paper-indexed-head/tested-source.patch",
+    "profiling/paper-indexed-head/cpu-suite.log",
+    "profiling/paper-indexed-head/cpu-differential.json",
+    "profiling/paper-indexed-head/gpu/README.md",
+    "profiling/paper-indexed-head/gpu/source.json",
+    "profiling/paper-indexed-head/gpu/run.sbatch",
+    "profiling/paper-indexed-head/gpu/schedules/17798.json",
+    "profiling/paper-indexed-head/gpu/results/17798/events.jsonl",
+    "profiling/paper-indexed-head/gpu/results/17798/summary.json",
+    "profiling/paper-indexed-head/gpu/independent/17798.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "The complete output head, original checkpoint slices, log-probabilities, and every hidden and weight gradient bit match. At 128 rows all nine pairs favored the candidate; at 512 rows all nine favored stock. The component missed its predeclared dual-shape gate."
+  },
+  "job": "17798"
+}

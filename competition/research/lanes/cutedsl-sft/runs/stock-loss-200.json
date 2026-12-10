@@ -1,0 +1,39 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/cutedsl-b300/sft/loss-200/run.py": "36393c7ebcbd8e758c340eb67322403ab8ffebba04fc0243361e4f139bc0e83e",
+    "profiling/cutedsl-b300/sft/loss-200/observer.sha256": "ae69cec1e14545388656cbf94aeb85b12dbd814ff727f71f0b24ad2233ad2ca9",
+    "profiling/cutedsl-b300/sft/loss-200/independent/expected.json": "4d2c5fe4a24678c030c495ffec635abc04a9da4c99f77d769a4b83bbd41e7c1e"
+  },
+  "id": "stock-loss-200",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T09:31:32.810185+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Run 200 stock SFT optimizer steps at the verified 1024\u00d71 point with the fixed seed and original eight-rank training data.",
+  "hypothesis": "A separate stock trajectory supplies the longer guide quality reference once code changes qualify for training comparison.",
+  "scope": "training-quality",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:31:33.009038+00:00",
+      "decision": "allocation-registered",
+      "job": "17806",
+      "evidence": "profiling/cutedsl-b300/sft/loss-200/schedules/17806.json"
+    }
+  ],
+  "metrics": {},
+  "evidence": [
+    "profiling/cutedsl-b300/sft/loss-200/run.py",
+    "profiling/cutedsl-b300/sft/loss-200/observer.sha256",
+    "profiling/cutedsl-b300/sft/loss-200/independent/expected.json",
+    "profiling/cutedsl-b300/sft/loss-200/schedules/17806.json",
+    "profiling/cutedsl-b300/sft/loss-200/preflight/plan.json",
+    "profiling/cutedsl-b300/sft/loss-200/preflight/negative-controls.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  },
+  "job": "17806"
+}

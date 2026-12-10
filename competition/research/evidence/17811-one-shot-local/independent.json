@@ -1,0 +1,390 @@
+{
+  "pass": true,
+  "mismatches": [],
+  "commits": {
+    "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+    "head": "9e9dde42dad3d5de2b08db1f39d6c72d598393a4"
+  },
+  "registered_utc": "2026-12-10T09:44:55.651247+00:00",
+  "registered_sha256": {
+    "profiling/oneshot-regex-stack-cpu16/PROTOCOL.md": "8d197252d6afea29a80a11f4a43d044e1f470a65dbf45b0579126e323fb0e424",
+    "profiling/oneshot-regex-stack-cpu16/run.py": "2c3966b3c7e093b0c0af1d6e6f4ce1f1167e2fc2c010e2912c6fb6be22339e60",
+    "profiling/oneshot-regex-stack-cpu16/report.py": "6c4bc2a3d7518e9f436ca1a808351b57817bd5d25d10f12b5a1cfe1f76eb6fb5",
+    "profiling/oneshot-regex-stack-cpu16/start.sh": "28f642b79cde17c2d99e0090e211c34139a01009b25d816ad25a25caf3fff439",
+    "profiling/fused-native-grouped-bpe-cpu16/campaign.py": "babc73504892bd1ff168f74be3b2243fed566f4b9c65c78d8b4402a3af6510a9",
+    "profiling/fused-native-grouped-bpe-cpu16/input_manifest.py": "70f17ac863d6708a8c6a71c7c28601177d240fde78c5604543a9b9540dbc6594",
+    "profiling/fused-native-grouped-bpe-cpu16/launch.py": "b4d465c90607fb282a597f63a768603b5039bf435ad3b1c4ce911b46f4f55791",
+    "profiling/fused-native-grouped-bpe-cpu16/validate_export.py": "15b72218e2b62ddaf47da260c0daedc835dccfa159e0d9efc6d25c6125b7e4c9",
+    "profiling/fused-native-grouped-bpe-cpu16/export.py": "e41c059a28bac8e30ec7051870a2c13edfda65f4208811474e28b57bbaa272fc"
+  },
+  "changed": [
+    "halo/data/pipeline/native_text_source/UPSTREAM.md",
+    "halo/data/pipeline/native_text_source/build.py",
+    "halo/data/pipeline/native_text_source/word_ids.cpp"
+  ],
+  "source_manifest_sha256": {
+    "base": "89108c325411fe010dde51a1f2134bb1baf9c8863bd42ddcbb999eb6589371fa",
+    "head": "bb23196dec9ed7c0a0e4ec371a4eee04f2234934c9fe6c807bfc306923f590e7"
+  },
+  "tracked_files": {
+    "base": 3473,
+    "head": 3473
+  },
+  "input_receipt_sha256": "d7be0725dedfb5c59fe4115c7e820d3d9e6b8c1f0f50aa8564b986c0433d8b73",
+  "golden_source_jobs": {
+    "public": 17773,
+    "heldout": 17751
+  },
+  "goldens": {
+    "public": {
+      "ids": "2302182d59ddcbff38381957cfbe464e72e473f94ac58835da16a0c783154a82",
+      "ids_and_masks": "77ce66b82dd62197f8ead135b00dc3a62d07d7a0092c925f7fe0243e6ce66314",
+      "rows": 100000,
+      "tokens": 104641091
+    },
+    "heldout": {
+      "ids": "ae51eab397a7c69de0c9eebd69ce456aad2eb04dbb25b230d3ad9c79ea655b00",
+      "ids_and_masks": "19eca09049ad8a1e48ff879d582abfe7173d040093e226e47be4561b9b64b1f7",
+      "rows": 100000,
+      "tokens": 101979990
+    }
+  },
+  "blocks_per_stream_per_launch": 391,
+  "worker_processes": 192,
+  "scratch_builds": 12,
+  "summary": {
+    "public": {
+      "stage_ratios": [
+        1.0003975610150142,
+        1.0298410801842661,
+        1.174453602840429
+      ],
+      "millisecond_rounded_time_ratios": [
+        1.0003784192885716,
+        1.0298022071759876,
+        1.1744437306546749
+      ],
+      "stage_median": 1.0298410801842661,
+      "stage_wins": 3,
+      "whole_process_ratios": [
+        1.1209299178064596,
+        0.971866313241893,
+        1.1644208420228133
+      ],
+      "whole_process_median": 1.1209299178064596,
+      "passes": true
+    },
+    "heldout": {
+      "stage_ratios": [
+        1.0763568945179096,
+        1.0790396416444157,
+        1.0862666296740753
+      ],
+      "millisecond_rounded_time_ratios": [
+        1.0763862384820893,
+        1.0790345741743068,
+        1.08627386618524
+      ],
+      "stage_median": 1.0790396416444157,
+      "stage_wins": 3,
+      "whole_process_ratios": [
+        1.073060777328576,
+        1.1326196496045646,
+        1.1127036262308965
+      ],
+      "whole_process_median": 1.1127036262308965,
+      "passes": true
+    }
+  },
+  "advances": true,
+  "arms": {
+    "public-0-base": {
+      "sha256": "9ddf09b819cb36d3b1253fc386cb71098892147c37cf1ec1c4e2fca37c151840",
+      "gzip_log_sha256": "a1be399fc723679cd85724bdbceb5017e98f23ad971286c53498b86d8489a46d",
+      "stage_s": 18.505,
+      "process_s": 41.13650048337877,
+      "workers": [
+        1758941,
+        1758942,
+        1758943,
+        1758944,
+        1758945,
+        1758946,
+        1758947,
+        1758948,
+        1758949,
+        1758950,
+        1758951,
+        1758952,
+        1758953,
+        1758954,
+        1758955,
+        1758956
+      ]
+    },
+    "public-0-head": {
+      "sha256": "87dbe2eba68e534621db19039e9b9fce280cbc5a0a634edae1c838095fb7c0f9",
+      "gzip_log_sha256": "3731bf9f442e8d3b20b7c1924e675d75511a4835af22a14e36fc62a5fc151a8f",
+      "stage_s": 18.498,
+      "process_s": 36.69854808039963,
+      "workers": [
+        1759576,
+        1759578,
+        1759579,
+        1759580,
+        1759581,
+        1759582,
+        1759583,
+        1759584,
+        1759585,
+        1759586,
+        1759587,
+        1759588,
+        1759589,
+        1759590,
+        1759591,
+        1759592
+      ]
+    },
+    "public-1-head": {
+      "sha256": "66bf4e4375bd7738188c14d44e407718cacd0cb17f7a6d8e6259b87c36b4fc33",
+      "gzip_log_sha256": "c89021b954431e765aab231364eb759f373a4256daa6304845bfbda7189cba18",
+      "stage_s": 18.757,
+      "process_s": 45.7884134221822,
+      "workers": [
+        1761150,
+        1761151,
+        1761152,
+        1761153,
+        1761154,
+        1761155,
+        1761156,
+        1761157,
+        1761158,
+        1761159,
+        1761160,
+        1761161,
+        1761162,
+        1761163,
+        1761164,
+        1761165
+      ]
+    },
+    "public-1-base": {
+      "sha256": "83b08fd302685e6800b9617bc552c8bf684f81dbc1c3d4fd74b7455900963ee6",
+      "gzip_log_sha256": "94e1d398b3864bc4ff911fe04818ee2202fcc156243b66cb2f8e659e4d325dae",
+      "stage_s": 19.316,
+      "process_s": 44.500216541811824,
+      "workers": [
+        1761682,
+        1761683,
+        1761691,
+        1761692,
+        1761693,
+        1761694,
+        1761695,
+        1761696,
+        1761697,
+        1761698,
+        1761699,
+        1761700,
+        1761701,
+        1761703,
+        1761708,
+        1761712
+      ]
+    },
+    "public-2-base": {
+      "sha256": "94dc43d05f33a8831f6cdd595c8bf0395ce1016f49af549d893f8a086554a2d0",
+      "gzip_log_sha256": "024a536a6b135c126195da6df495b43f15daaa88830e20a4f9b8793ca53da022",
+      "stage_s": 20.11,
+      "process_s": 45.62039067968726,
+      "workers": [
+        1763191,
+        1763192,
+        1763193,
+        1763194,
+        1763195,
+        1763196,
+        1763197,
+        1763198,
+        1763199,
+        1763200,
+        1763201,
+        1763202,
+        1763203,
+        1763204,
+        1763205,
+        1763206
+      ]
+    },
+    "public-2-head": {
+      "sha256": "6d66cd50fc4ff782749afcb7e1500f1c013d4ee87eb97b2f7fd11f3c61c28ee3",
+      "gzip_log_sha256": "9330bb448bfb5d80b07e01247d12942b866556812565c94864efec590febb882",
+      "stage_s": 17.123,
+      "process_s": 39.17861054465175,
+      "workers": [
+        1763850,
+        1763851,
+        1763852,
+        1763853,
+        1763854,
+        1763855,
+        1763858,
+        1763879,
+        1763880,
+        1763881,
+        1763882,
+        1763883,
+        1763884,
+        1763885,
+        1763886,
+        1763889
+      ]
+    },
+    "heldout-0-head": {
+      "sha256": "77594b03c457968251d4014103e82f6df484f5f8734d77e36460214c7596428a",
+      "gzip_log_sha256": "e32d574402f1ee40c4761a96978f071491b3580d085330c7ec84f31175081ae2",
+      "stage_s": 18.341,
+      "process_s": 38.57551923394203,
+      "workers": [
+        1760075,
+        1760076,
+        1760077,
+        1760078,
+        1760079,
+        1760080,
+        1760081,
+        1760082,
+        1760083,
+        1760084,
+        1760085,
+        1760086,
+        1760088,
+        1760089,
+        1760090,
+        1760091
+      ]
+    },
+    "heldout-0-base": {
+      "sha256": "329df70c5d2c1679c9bdf4c65d213e486ed9c5cb0a86d6508f09861808fdf7c0",
+      "gzip_log_sha256": "ea3676fe054c78863c15cf86e1f9baf1e5754749e846956028cb07b6b5f72501",
+      "stage_s": 19.742,
+      "process_s": 41.39387665502727,
+      "workers": [
+        1760596,
+        1760597,
+        1760598,
+        1760599,
+        1760600,
+        1760601,
+        1760602,
+        1760603,
+        1760604,
+        1760605,
+        1760606,
+        1760607,
+        1760608,
+        1760609,
+        1760610,
+        1760611
+      ]
+    },
+    "heldout-1-base": {
+      "sha256": "d1b2bcd9b306fb68cac4de58dc42b9b250a6e47af19490993f8cd16ef16b5682",
+      "gzip_log_sha256": "578f2b0bce77a2a3a7a20636ade7ac9f5b4f0bb5eea07639cb024f38e85e185a",
+      "stage_s": 19.537,
+      "process_s": 41.55458789691329,
+      "workers": [
+        1762249,
+        1762250,
+        1762251,
+        1762252,
+        1762253,
+        1762254,
+        1762255,
+        1762256,
+        1762257,
+        1762258,
+        1762259,
+        1762260,
+        1762261,
+        1762262,
+        1762263,
+        1762264
+      ]
+    },
+    "heldout-1-head": {
+      "sha256": "95fcc6599daa970f250d390cbf030003f3ba3544f8bb74fc9f35cf9b226217c4",
+      "gzip_log_sha256": "913df069ad7f071a6997c08eec6a6984730f5a838498bdcc24c8aa718bfccb53",
+      "stage_s": 18.106,
+      "process_s": 36.68891662918031,
+      "workers": [
+        1762644,
+        1762645,
+        1762646,
+        1762647,
+        1762648,
+        1762649,
+        1762650,
+        1762651,
+        1762652,
+        1762653,
+        1762654,
+        1762655,
+        1762656,
+        1762657,
+        1762658,
+        1762659
+      ]
+    },
+    "heldout-2-head": {
+      "sha256": "4048167cda1a7be7fc4745a6770fd427b6312db255ccb362050e9cb7ff0c3707",
+      "gzip_log_sha256": "48a91efc35380b23cf74f91480057229a09f685b520aef3b6b9dd9681f1733fc",
+      "stage_s": 18.279,
+      "process_s": 40.09642281383276,
+      "workers": [
+        1764335,
+        1764336,
+        1764337,
+        1764338,
+        1764339,
+        1764340,
+        1764341,
+        1764342,
+        1764343,
+        1764344,
+        1764345,
+        1764346,
+        1764347,
+        1764348,
+        1764349,
+        1764350
+      ]
+    },
+    "heldout-2-base": {
+      "sha256": "6c199aced683f058f9ac704cb27d8ff8ac36264ed25b9a167f937f4b63cb1e1d",
+      "gzip_log_sha256": "369a38dce6b519b237b9fef70e8abb1ef677c4a737386673fd40e68b70d4863c",
+      "stage_s": 19.856,
+      "process_s": 44.61543506383896,
+      "workers": [
+        1764907,
+        1764908,
+        1764909,
+        1764910,
+        1764911,
+        1764912,
+        1764915,
+        1764923,
+        1764925,
+        1764935,
+        1764972,
+        1764974,
+        1764977,
+        1764978,
+        1764979,
+        1764980
+      ]
+    }
+  }
+}

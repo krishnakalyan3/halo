@@ -1,0 +1,44 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/profile-regex-stack-cpu16/PROTOCOL.md": "4ff187278bdec125ace24d0f3cd5413029334f91b6e575ff00944b095be1eb0f",
+    "profiling/profile-regex-stack-cpu16/run.py": "2d799d9dd21c832f23bcb0b2bc34f5ca0fc4a3cf948f5d0baac93b3ac8beb2cf",
+    "profiling/profile-regex-stack-cpu16/report.py": "c8e05ebbe63d42910292ec016a940e299f6fb667b1cd330ef15e1b4a5005387d"
+  },
+  "id": "full-configured-regex-stack",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:19:23.897278+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "f2fa0d25561750d2a860dc332e3d1e587baada06",
+  "change": "Run the smaller growable regex stack through the original end-to-end 16-worker tokenization stage.",
+  "hypothesis": "The worker savings may survive source builds, data loading, maps, HF fallback and writes on the full benchmark.",
+  "scope": "full-local-stage",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:31:33.120218+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "public_stage_median_ratio": 1.0436694761659933,
+    "public_process_median_ratio": 0.9298217447034051,
+    "public_wins": 2,
+    "heldout_stage_median_ratio": 1.0848051659710305,
+    "heldout_process_median_ratio": 1.1267566041449708,
+    "heldout_wins": 3
+  },
+  "evidence": [
+    "profiling/profile-regex-stack-cpu16/PROTOCOL.md",
+    "profiling/profile-regex-stack-cpu16/run.py",
+    "profiling/profile-regex-stack-cpu16/report.py",
+    "profiling/profile-regex-stack-cpu16/full-summary.json",
+    "profiling/profile-regex-stack-cpu16/independent.json",
+    "profiling/profile-regex-stack-cpu16/arms.tsv",
+    "profiling/profile-regex-stack-cpu16/source.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent replay checked all 12 fresh launches, 16 worker libraries per launch and the archived cluster output blocks on both 100k files. Stage medians improved by 4.37% public and 8.48% disjoint. The whole-process public median was 0.9298× against its preregistered 0.98× floor. Full-stage screen rejected."
+  }
+}

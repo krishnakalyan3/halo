@@ -1,0 +1,42 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/PROTOCOL.md": "fc0c10897ab0cbd1ff537da65b1812ed205411fabd283f9c6160b4bdb8408064",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/nvidia-sources.json": "192fd0b5e367fdf3f52261ad07bd918c61a37fea43931a0e0b8fe9ccac147cab"
+  },
+  "id": "gated-epilogue-layout",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T09:29:30.184628+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "53cf432ba9159479f80a175964ba06265c1e41a7",
+  "change": "Check NVIDIA gated-epilogue column pairing against actual on-disk Mistral weights before considering a grouped CuTe kernel.",
+  "hypothesis": "An output epilogue can avoid an activation round trip only when it pairs the same trained channels and preserves the intended precision boundary.",
+  "scope": "feasibility",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:35:54.368206+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "direct_mismatched_outputs": 320,
+    "checked_nonempty_outputs": 320,
+    "interleaved_explicit_bf16_mismatched_outputs": 0,
+    "interleaved_unrounded_mismatched_outputs": 104,
+    "cuda_measurements": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/PROTOCOL.md",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/nvidia-sources.json",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/control.json",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/independent.json",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/independent.py",
+    "profiling/cutedsl-b300/sft/gated-epilogue-layout/check.py",
+    "docs/nvidia/gated-epilogue.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Direct even/odd pairing on the original half-block expert layout broke 320/320 sampled outputs and 224/224 fresh independent outputs. Rearranging channels and rounding the BF16 projection restored outputs and weight gradients; dHidden differed within 1e-5. Independent input and rounding controls confirmed the mapping. This excludes a direct drop-in; no CUDA performance result."
+  }
+}

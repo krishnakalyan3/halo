@@ -1,0 +1,44 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/cutedsl-b300/sft/optimizer-grad/PROTOCOL.md": "3734d7ce2c2a06e9af351a55400aefbd90daca8cf7d0ec7fc3fcf2e47bf137b6",
+    "profiling/cutedsl-b300/sft/optimizer-grad/source.sha256": "faf68ca9886c362da574a292b79ffc061ac1f4f9df8fff94f376eebba6a2fc1f",
+    "profiling/cutedsl-b300/sft/optimizer-grad/arm.py": "7854c6b0f0c570ee536ab8347981400e73ea36962f7b43961b0e484f74ff4623",
+    "profiling/cutedsl-b300/sft/optimizer-grad/report.py": "08b586aa88283f9363ff9883e419e45189416aa8dd557a2ddbd8a12eb0d8a3b3",
+    "profiling/cutedsl-b300/sft/optimizer-grad/run.sbatch": "16c5f0167d05fd5026d94725ed4aa00055c5770aba45cd67a3fd56796043afa5",
+    "profiling/cutedsl-b300/sft/masked-gradient-scale/independent/cuda_oracle.py": "929504874790a2df026c340019350d14faca8c81edfec0340febfb0ca1bb8f4b"
+  },
+  "id": "masked-fp32-grad",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T09:53:21.870361+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "e61b43acaa0f907ef97d88fd1d47bca060f58c87",
+  "change": "Fuse the FP32 clipping multiply and device-side skip selection in one CuTe DSL kernel on B300.",
+  "hypothesis": "Removing a full temporary gradient traversal can speed ordinary AdamW updates on the real routed bank while preserving all FP32 values and versions.",
+  "scope": "optimizer-component",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:53:37.298380+00:00",
+      "event": "serialized B300 component pilot scheduled",
+      "job": 17810,
+      "schedule_receipt": "profiling/cutedsl-b300/sft/optimizer-grad/17810-registration.json"
+    }
+  ],
+  "metrics": {
+    "slurm_job": 17810
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/optimizer-grad/PROTOCOL.md",
+    "profiling/cutedsl-b300/sft/optimizer-grad/source.sha256",
+    "profiling/cutedsl-b300/sft/optimizer-grad/arm.py",
+    "profiling/cutedsl-b300/sft/optimizer-grad/report.py",
+    "profiling/cutedsl-b300/sft/optimizer-grad/run.sbatch",
+    "profiling/cutedsl-b300/sft/masked-gradient-scale/independent/cuda_oracle.py",
+    "profiling/cutedsl-b300/sft/optimizer-grad/17810-registration.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

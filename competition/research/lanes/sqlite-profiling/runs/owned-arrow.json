@@ -1,0 +1,23 @@
+{
+  "id": "owned-arrow",
+  "lane": "sqlite-profiling",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "component",
+  "base": "940ebdff8b116ad4c3e14dd0b3e895064c52bc45",
+  "head": "experimental-source-6e630d2a",
+  "change": "Transfer native IDs directly to owned Arrow buffers.",
+  "hypothesis": "Transfer native IDs directly to owned Arrow buffers.",
+  "outcome": "rejected",
+  "metrics": {
+    "public_paired_callback": 1.01758,
+    "heldout_paired_callback": 1.12489
+  },
+  "evidence": [
+    "profiling/fused-native-owned-arrow/README.md"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The independent decoder/writer overrides changed application-visible outputs. The timed source was excluded."
+  },
+  "history": []
+}

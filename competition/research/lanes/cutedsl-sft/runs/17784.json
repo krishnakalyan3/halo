@@ -1,0 +1,24 @@
+{
+  "id": "17784",
+  "lane": "cutedsl-sft",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "gpu-component",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "experiment-17784",
+  "change": "Scalar CuTe SwiGLU, eager forward plus both packed-gradient halves.",
+  "hypothesis": "Scalar CuTe SwiGLU, eager forward plus both packed-gradient halves.",
+  "outcome": "rejected",
+  "metrics": {
+    "rows_129": 0.937629,
+    "rows_1024": 0.986425,
+    "rows_4096": 0.969497
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/independent/SCALAR.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Five numerical cases passed on SM 10.3. All three realistic shapes lost. No full SFT or optimizer run."
+  },
+  "history": []
+}

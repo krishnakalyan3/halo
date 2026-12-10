@@ -1,0 +1,54 @@
+{
+  "id": "17785",
+  "lane": "data-processing",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Test whether the existing candidate transfers to complete packed-data preparation.",
+  "hypothesis": "Test whether the existing candidate transfers to complete packed-data preparation.",
+  "outcome": "verified-baseline",
+  "metrics": {
+    "official_gain": 2.1868963918720543,
+    "raw_ratio": 2.1868963918720543,
+    "base_rows_per_second": 3532.944709415298,
+    "head_rows_per_second": 7726.184037703778,
+    "noise_margin": 0.09697262821214614,
+    "pair_ratios": [
+      2.1338766885518075,
+      2.2566638337325196,
+      2.4258980785296576,
+      2.17797783933518,
+      2.245079926098482
+    ],
+    "packed_output_rows": 22345,
+    "output_tokens": 91192682,
+    "ordered_digest_blocks": 88
+  },
+  "evidence": [
+    "profiling/category-data-processing/independent/17785.json",
+    "profiling/category-data-processing/independent/17785-tracker-receipt.json",
+    "profiling/category-data-processing/independent/17785-inputs.tar.xz"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Twelve authentic CPU16 launches match all inputs and packed outputs. The post-clock artifact path correction is disclosed in the source-bound receipt. No incumbent change.",
+    "independent_audit_sha256": "2509863cd867d3a568256d441c19c9c00361e7a76cdfbe8f3c8b4c1a8ff1161f",
+    "upstream_kit_sha256": "c39aca9758bb2a4768b819cbb7fbe3c08332a33a8bffe69c249e75e2ce590b50",
+    "rules_checked": [
+      "all_74_stock_kit_entries_match",
+      "read_only_source_root",
+      "same_normalized_config_all_12_launches",
+      "ordered_100000_source_rows_and_16_CPUs",
+      "output_ids_and_segmentation_on_all_12_launches",
+      "separate_geometry_confirmed_after_timing",
+      "raw_repeats_noise_verdict_recomputed"
+    ]
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:26:29.083533+00:00",
+      "decision": "verified-baseline"
+    }
+  ]
+}

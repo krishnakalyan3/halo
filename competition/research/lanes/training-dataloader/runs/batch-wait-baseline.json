@@ -1,0 +1,82 @@
+{
+  "id": "batch-wait-baseline",
+  "lane": "training-dataloader",
+  "registered_utc": "2026-12-10T08:19:10.434141+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Measure stock batch wait and transfer overlap.",
+  "hypothesis": "A training DataLoader optimization can move full step time only if a batch arrives on the critical path.",
+  "scope": "training-trace",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T08:42:46.158767+00:00",
+      "event": "Slurm submission bound to existing experiment",
+      "job": "17795",
+      "original_source": {
+        "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+        "head": "f46dfdbb0bd1217101ed308fd449485d0602d01e"
+      },
+      "workspace_checkpoint": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "schedule_receipt": "profiling/cutedsl-b300/sft/dataloader/schedules/17795.json",
+      "decision": "allocation-registered"
+    },
+    {
+      "utc": "2026-12-10T09:45:59.147265+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "rank_steps": 200,
+    "loader_next_calls_per_rank": 26,
+    "steady_wait_ms_range": [
+      1.356556,
+      2.11217
+    ],
+    "rank_zero_trace_steps": [
+      6,
+      7,
+      8
+    ],
+    "rank_zero_activity_counts": {
+      "trainer_fetch": 6,
+      "loader_next": 3,
+      "step_6_begin": 1,
+      "step_7_begin": 1,
+      "step_8_begin": 1,
+      "other_memcpy": 774,
+      "kernel": 48930,
+      "h2d": 162
+    },
+    "rank_zero_coverage_us": {
+      "trainer_fetch": 2682.6630859375,
+      "loader_next": 180.7626953125,
+      "step_6_begin": 12.49609375,
+      "step_7_begin": 14.697265625,
+      "step_8_begin": 13.83984375,
+      "other_memcpy": 1769.1123046875,
+      "kernel": 1880174.509765625,
+      "h2d": 1081.59765625
+    },
+    "rank_zero_uncovered_iterator_wait_us": 180.7626953125,
+    "rank_zero_iterator_wait_fraction_of_trace_span": 5.58921908523475e-05,
+    "instrumented_steady_seconds": 25.609049695543945,
+    "ordinary_steady_seconds": 18.680341553408653,
+    "max_abs_same_source_loss_delta": 0.008966684341430664
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/dataloader/schedules/17795.json",
+    "profiling/cutedsl-b300/sft/results/17795/dataloader/summary.json",
+    "profiling/cutedsl-b300/sft/results/17795/dataloader/exclusive-device.json",
+    "profiling/cutedsl-b300/sft/results/17795/dataloader/floor-comparison.json",
+    "profiling/cutedsl-b300/sft/results/17795/dataloader/portable/manifest.json",
+    "profiling/cutedsl-b300/sft/results/17795/floor-manifest.json",
+    "profiling/cutedsl-b300/sft/results/17795/stock-measure/recording.json",
+    "profiling/cutedsl-b300/independent/dataloader-17795.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent original trace and 200 genuine rank/step controls pass. Rank zero spent 180.763 µs awaiting the host iterator in three instrumented steps. Across 20 steady steps the eight ranks each waited 1.357–2.112 ms in total. The measured wait provides little opportunity for a loader-only change at this point."
+  },
+  "job": "17795"
+}

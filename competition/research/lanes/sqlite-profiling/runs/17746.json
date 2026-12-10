@@ -1,0 +1,27 @@
+{
+  "id": "17746",
+  "lane": "sqlite-profiling",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "c9aa031d7a854de2e0b38a90dee245af73925591",
+  "head": "f6775d40a5c5ed1f61567980d4623cb6b8f3ee9f",
+  "change": "Read independent Parquet pages in parallel through the canonical dataset cache writer.",
+  "hypothesis": "Read independent Parquet pages in parallel through the canonical dataset cache writer.",
+  "outcome": "accepted",
+  "metrics": {
+    "official_gain": 1.094864736725159,
+    "base_rate": 6314303.994537342,
+    "head_rate": 6913308.780581747,
+    "noise_margin": 0.02061901281894475,
+    "raw_ratio": 1.094864736725159
+  },
+  "evidence": [
+    "competition/artifacts/17746-parallel-parquet-pages/result.json",
+    "competition/artifacts/17746-parallel-parquet-pages/launches.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Stock-compatible cache bytes, reuse, ordering and fallback were independently checked in the original study."
+  },
+  "history": []
+}

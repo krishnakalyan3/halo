@@ -1,0 +1,46 @@
+{
+  "custom_metric": null,
+  "id": "profile-gradient-first-write",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T09:10:23.561771+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "e1d5673920237c1ef66e23d15c92302c53584c5b",
+  "change": "Overwrite the FP32 weight-gradient buffer on the first sequence tile, then preserve ordinary accumulation.",
+  "hypothesis": "A known full-size FP32 fill may be avoidable in each trainable output head backward.",
+  "scope": "component",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:13:49.201464+00:00",
+      "decision": "allocation-registered",
+      "job": "17800",
+      "evidence": "profiling/profile-head-first-write/gpu/schedules/17800.json"
+    },
+    {
+      "utc": "2026-12-10T09:16:21.755309+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "strict_numerical_cases": 20,
+    "existing_tests_passed": 52,
+    "existing_tests_failed": 2,
+    "gpu_launches": 0
+  },
+  "evidence": [
+    "profiling/profile-head-first-write/README.md",
+    "profiling/profile-head-first-write/tested-source.patch",
+    "profiling/profile-head-first-write/gpu/schedules/17800.json",
+    "profiling/profile-head-first-write/gpu/source.json",
+    "profiling/profile-head-first-write/cpu-check.json",
+    "profiling/profile-head-first-write/cpu-suite.log",
+    "profiling/profile-head-first-write/stock-head.sqlite",
+    "profiling/profile-head-first-write/cpu-matmul-candidates.log",
+    "profiling/profile-head-first-write/gpu/schedules/17800-withdrawal.tsv"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The existing CPU suite emulated two legal additive CUDA calls. Both failed when the candidate passed beta explicitly to the existing accumulator interface. Queued job 17800 was withdrawn before allocating a GPU."
+  },
+  "job": "17800"
+}

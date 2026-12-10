@@ -1,0 +1,57 @@
+{
+  "id": "17786",
+  "lane": "cutedsl-sft",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "gpu-component",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "experiment-17786",
+  "change": "Vectorized CuTe SwiGLU forward and backward.",
+  "hypothesis": "Vectorized CuTe SwiGLU forward and backward.",
+  "outcome": "screen-passed",
+  "metrics": {
+    "width": 2048,
+    "rows": [
+      129,
+      1024,
+      4096
+    ],
+    "eager_paired_gain": [
+      1.0784220658534152,
+      1.0812119596333643,
+      1.0662905040427442
+    ],
+    "graph_fixed_buffer_paired_gain": [
+      1.8037839390687047,
+      1.2015026863557485,
+      1.1239652909386906
+    ],
+    "full_sft_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/independent/vector-17786.json",
+    "profiling/cutedsl-b300/independent/vector-17786-tracker-receipt.json",
+    "profiling/cutedsl-b300/independent/vector-review.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Eight numeric cases and both gradients pass on a verified B300. Eager and resident-buffer graph timings are separate. No full SFT steps, score or promotion.",
+    "independent_audit_sha256": "63899d61dec663cf799d2bf8867bc1ade5742ece676be4902aa8d1520a54a8bc",
+    "upstream_kit_sha256": "c39aca9758bb2a4768b819cbb7fbe3c08332a33a8bffe69c249e75e2ce590b50",
+    "official_comparator_executed": false,
+    "rules_checked": [
+      "same_allocated_B300_UUID_inside_image",
+      "five_frozen_GPU_instrument_hashes",
+      "eight_numerical_shape_layout_cases",
+      "both_input_gradient_halves_against_fp32_oracle",
+      "actual_stock_Halo_fallback_and_replayed_outputs",
+      "alternated_and_recomputed_eager_and_graph_timings",
+      "no_measured_training_or_incumbent_promotion"
+    ]
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:26:29.208684+00:00",
+      "decision": "screen-passed"
+    }
+  ]
+}

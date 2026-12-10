@@ -1,0 +1,27 @@
+{
+  "id": "17779",
+  "lane": "native-tokenization",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Replicate the selected source on dgx16 with read-only code.",
+  "hypothesis": "Replicate the selected source on dgx16 with read-only code.",
+  "outcome": "verified-baseline",
+  "metrics": {
+    "official_gain": 2.238533950158013,
+    "base_rate": 3932900.7367317667,
+    "head_rate": 8803931.821775522,
+    "noise_margin": 0.07043764937189437,
+    "raw_ratio": 2.238533950158013
+  },
+  "evidence": [
+    "competition/artifacts/17779-source-built-worker-readonly-dgx16/result.json",
+    "competition/profiling/official-tokenization-audit/17779.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All 12 process records, mount settings and reference-kit entries matched."
+  },
+  "history": []
+}

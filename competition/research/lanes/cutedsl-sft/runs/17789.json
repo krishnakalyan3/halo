@@ -1,0 +1,37 @@
+{
+  "id": "17789",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T08:28:10.329572+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Convert all three pinned FP8 shards with the official Halo BF16 converter.",
+  "hypothesis": "Produce the complete shared 119B checkpoint for both stock EP8 training rows with indexed shape/dtype integrity.",
+  "scope": "model-preparation",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T09:08:22.441267+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "retained_tensors": 765,
+    "output_shards": 72,
+    "checked_numerical_values": 12564,
+    "published_shard_bytes": 238802704016,
+    "input_shards": 3,
+    "training_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/results/17789/source-verified.json",
+    "profiling/cutedsl-b300/results/17789/converted-verified.json",
+    "profiling/cutedsl-b300/results/17789/numerical-spot-check.json",
+    "profiling/cutedsl-b300/results/17789/published-model.txt",
+    "profiling/cutedsl-b300/conversion/value_check.py",
+    "profiling/cutedsl-b300/conversion/control.py"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All pinned original source files passed their integrity check. All 765 retained names, shapes and dtypes in 72 output shards passed the postbuild check. A separate reader matched 12,564 selected numerical values across every retained tensor and all quantized expert scales. The numerical check is sampled."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/oneshot-regex-stack-cpu16/official/PROTOCOL.md": "5b9cfafd8a664137e1542b0bb9073bd14a418663ee437373c4ac6013651bbb24",
+    "profiling/oneshot-regex-stack-cpu16/official/source-preflight.jsonl": "f8af390b25ed4e93ccb80c07379ea82bb1e7a36f25bce9adda489afdf8b719fd",
+    "profiling/oneshot-regex-stack-cpu16/official/submitted.sbatch": "504c3bdb6caf31e6be02129d9d931799971c4da7402cbb298caa6d7572db40cb",
+    "slurm/tokenization-equivalence.py": "ae7a530f23968c401d37b443c8ab05e6af558d73216b87ead16a98eb4b1ca89c",
+    "slurm/byte-shard-equivalence.py": "89d39d1c2cde1bd5200ca0188a615be8e0c83fd4db4ce791fdc7b85281b3e1cf"
+  },
+  "id": "official-oneshot-regex",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:57:38.700408+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "9e9dde42dad3d5de2b08db1f39d6c72d598393a4",
+  "change": "Compare the one-shot anchored matcher to the accepted native worker on the complete CPU16 tokenization row.",
+  "hypothesis": "Removing the terminal stack transfer could improve the median official stage beyond measured launch noise.",
+  "scope": "official-row",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:57:38.874878+00:00",
+      "job": 17811,
+      "event": "Official CPU16 comparison submitted after GPU lane",
+      "schedule_receipt": "profiling/oneshot-regex-stack-cpu16/official/17811-registration.json"
+    }
+  ],
+  "metrics": {
+    "slurm_job": 17811
+  },
+  "evidence": [
+    "profiling/oneshot-regex-stack-cpu16/official/PROTOCOL.md",
+    "profiling/oneshot-regex-stack-cpu16/official/source-preflight.jsonl",
+    "profiling/oneshot-regex-stack-cpu16/official/submitted.sbatch",
+    "slurm/tokenization-equivalence.py",
+    "slurm/byte-shard-equivalence.py",
+    "profiling/oneshot-regex-stack-cpu16/official/17811-registration.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

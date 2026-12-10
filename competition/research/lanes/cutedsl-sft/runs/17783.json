@@ -1,0 +1,20 @@
+{
+  "id": "17783",
+  "lane": "cutedsl-sft",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "gpu-component",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "experiment-17783",
+  "change": "Scalar CuTe SwiGLU, graph-timing pilot.",
+  "hypothesis": "Scalar CuTe SwiGLU, graph-timing pilot.",
+  "outcome": "failed",
+  "metrics": {},
+  "evidence": [
+    "profiling/cutedsl-b300/independent/SCALAR.md"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The capture stream failed after two numerical cases. No speedup accepted."
+  },
+  "history": []
+}

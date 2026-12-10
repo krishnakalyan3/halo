@@ -1,0 +1,27 @@
+{
+  "id": "17781",
+  "lane": "native-tokenization",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "official-row",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "940ebdff8b116ad4c3e14dd0b3e895064c52bc45",
+  "change": "Coalesce repeated calls to HF BPE inside a single batch.",
+  "hypothesis": "Coalesce repeated calls to HF BPE inside a single batch.",
+  "outcome": "neutral",
+  "metrics": {
+    "official_gain": 1.0,
+    "base_rate": 8434368.27865392,
+    "head_rate": 9461002.054345291,
+    "noise_margin": 0.12709358927236555,
+    "raw_ratio": 1.1217202927087762
+  },
+  "evidence": [
+    "competition/artifacts/17781-batch-local-bpe-vs-incumbent/result.json",
+    "competition/profiling/official-tokenization-audit/17781.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All five pairs favored the candidate but the raw difference was inside noise. All 12 cold recordings matched; retain a1cd."
+  },
+  "history": []
+}

@@ -1,0 +1,44 @@
+{
+  "id": "17790",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T08:28:10.474440+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Measure the genuine checkpoint output-head fwd/bwd under the normal chunked scorer.",
+  "hypothesis": "Separate GEMM and normalization costs using original full-width weights to bound a potential CuTe improvement.",
+  "scope": "gpu-profile",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T09:07:33.762551+00:00",
+      "decision": "verified-baseline"
+    },
+    {
+      "utc": "2026-12-10T09:09:17.928902+00:00",
+      "decision": "independent-gradient-oracle",
+      "evidence": "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/gradient-oracle.json",
+      "scope": "Read the same authentic 257x64 weight block in the original and converted model; independently validated gradients from closed-form FP64 on distinct CPU hidden states."
+    }
+  ],
+  "metrics": {
+    "shape128_complete_wall_ms": 5.061909,
+    "shape512_complete_wall_ms": 5.48334,
+    "shape128_direct_device_events": 74,
+    "shape512_direct_device_events": 66,
+    "repeats_per_shape": 7,
+    "full_training_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/audit.json",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/measurements.json",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/slurm-gpu.csv",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/instruments.sha256",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/audit.py",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/results/17790/gradient-oracle.json",
+    "profiling/cutedsl-b300/offline-grpo/head-profile/gradient_oracle.py"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Post-clock check reproduced the complete latency medians and summed device activities. The stock op and both gradients passed the sampled dense FP64 oracle; full checkpoint shapes, index, finite gradients, and profiled repeat logits matched. Synthetic inputs and one device limit inference to this operator."
+  }
+}

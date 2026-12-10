@@ -1,0 +1,50 @@
+{
+  "id": "loading-baseline",
+  "lane": "weight-loading",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "custom-workload",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Establish an eight-rank loading baseline with equivalent named model state and first forward.",
+  "hypothesis": "Establish an eight-rank loading baseline with equivalent named model state and first forward.",
+  "outcome": "failed",
+  "metrics": {
+    "loaded_ranks": 8,
+    "loaded_tensors_per_rank": 765,
+    "expert_sharded_per_rank": 72,
+    "failed_first_forwards": 8,
+    "completed_timing_receipts": 0
+  },
+  "evidence": [
+    "profiling/category-weight-loading/README.md",
+    "profiling/category-weight-loading/17796-registration.json",
+    "profiling/category-weight-loading/results/17796/diagnosis.json",
+    "profiling/category-weight-loading/results/17796/arm/setup.json",
+    "profiling/lane-hillclimb/scheduler-outcomes/17796.json"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "Observer called the FP32-master-weight model outside the usual BF16 autocast context. All eight FlashAttention forward calls rejected the value dtype. Entry-to-ready clocks lived only in worker memory, with no surviving per-rank durations."
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:42:56.112616+00:00",
+      "decision": "registered-timing-arm",
+      "job": 17796
+    },
+    {
+      "utc": "2026-12-10T09:48:37.907288+00:00",
+      "decision": "failed"
+    }
+  ],
+  "scheduled_jobs": [
+    {
+      "job": 17796,
+      "mode": "timing",
+      "side": "head",
+      "source": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "node": "dgx16",
+      "conversion_job": 17789
+    }
+  ]
+}

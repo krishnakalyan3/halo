@@ -1,0 +1,58 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/PROTOCOL.md": "9d12ba4e7f72a1b8e12c2734f93a125eb86cb94f751581648d152d64fa34ca71"
+  },
+  "id": "indexed-sft-rank-fetch",
+  "lane": "webdataset-batching",
+  "registered_utc": "2026-12-10T09:22:08.674694+00:00",
+  "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+  "head": "research-indexed-wds-sft",
+  "change": "Represent the real 17787 SFT train shards with an indexed WebDataset TAR and keep the stock sampler/seed and collator",
+  "hypothesis": "Ordinary indexed TAR may reduce batched reads if index/order, labels and data state survive and conversion costs are amortized during the actual first 25 steps",
+  "scope": "CPU rank-local map-style training DataLoader over frozen output of 17787",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T09:34:59.720572+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "scope": "25 actual sequential host batches for each of eight 17787 SFT rank shards on CPU19/20, three fresh trials per route",
+    "whole_window_cold_speedup": 0.5744260105193466,
+    "whole_window_warm_speedup": 0.9885450972194006,
+    "warm_after_first_batch_speedup": 1.3537724649759575,
+    "cold_wins": 0,
+    "warm_wins": 1,
+    "rank_scope_first25_microbatches": 200,
+    "complete_epoch_rows": 6400,
+    "actual_attended_tokens": 6553600,
+    "nonignored_labels": 4770689,
+    "resources": "two CPU cores, eight rank workloads serialized, two actual prefetch workers per rank",
+    "full_training_or_GPU_rate": "unmeasured",
+    "cold_conversion_profile_s": 1.1186243053525686,
+    "indexed_tar_bytes": 65617920
+  },
+  "evidence": [
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/PROTOCOL.md",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/README.md",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/runs",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/summary.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/arms.tsv",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/environment.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/stock-inputs.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/tar-round-0.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/tar-round-1.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/tar-round-2.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/arms.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/controls.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/phases.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/image-inventory.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/source-reference.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "19,200 TAR members across three cold conversions matched 17787 source content. All timed 200-batch sequences matched true 17793 GPU content and layout digests. Both real full-epoch and resumed streams matched. Neither cold nor warm complete host-pipeline comparison cleared the predeclared timing gate."
+  }
+}

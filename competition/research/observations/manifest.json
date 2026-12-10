@@ -1,0 +1,17 @@
+{
+  "observations": 3136,
+  "parts": [
+    {
+      "name": "part-0001.tsv.gz",
+      "bytes": 180883,
+      "sha256": "5eb90fa6f0321cc67d9a6e7fbe406f5f49758354416035337b52d6b989b4542a"
+    },
+    {
+      "name": "part-0002.tsv.gz",
+      "bytes": 8536,
+      "sha256": "3365e335c0ae9493a9ce0010c2644420662c4a1a7a994e45400ba8e7cee88dcc"
+    }
+  ],
+  "original_tsv_sha256": "b1e8358a3df1247a9d68256a0cfdcc285843278ce96238a176880cc36c73ac21",
+  "original_sqlite_sha256": "3b91e63937c5e50c410243544aa6eec5208c523115807ce140812d8d582c9f93"
+}

@@ -1,0 +1,44 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/oneshot-regex-stack-cpu16/PROTOCOL.md": "8d197252d6afea29a80a11f4a43d044e1f470a65dbf45b0579126e323fb0e424"
+  },
+  "id": "full-oneshot-regex-stack",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:48:12.745510+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "9e9dde42dad3d5de2b08db1f39d6c72d598393a4",
+  "change": "Elide successful one-shot local-stack transfer in anchored native matcher",
+  "hypothesis": "A complete build- and output-accounted stage can exceed the 1.02x throughput and 0.98x process gates on both corpora",
+  "scope": "Complete cold 16-worker Halo row, 100k public plus 100k disjoint, three ordered fresh pairs per corpus",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T09:57:12.986780+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "public_median_base_cpu_s": 159.315,
+    "public_median_head_cpu_s": 146.944,
+    "public_stage_median_ratio": 1.0298410801842661,
+    "public_process_median_ratio": 1.1209299178064596,
+    "public_wins": 3,
+    "heldout_median_base_cpu_s": 158.533,
+    "heldout_median_head_cpu_s": 145.744,
+    "heldout_stage_median_ratio": 1.0790396416444157,
+    "heldout_process_median_ratio": 1.1127036262308965,
+    "heldout_wins": 3
+  },
+  "evidence": [
+    "profiling/oneshot-regex-stack-cpu16/PROTOCOL.md",
+    "profiling/oneshot-regex-stack-cpu16/source.json",
+    "profiling/oneshot-regex-stack-cpu16/full-summary.json",
+    "profiling/oneshot-regex-stack-cpu16/arms.tsv",
+    "profiling/oneshot-regex-stack-cpu16/independent.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent replay of all 12 complete CPU16 launch receipts, source/input provenance, worker/build counts and 391+391 original content/mask blocks on both full corpora."
+  }
+}

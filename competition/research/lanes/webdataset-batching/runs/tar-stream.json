@@ -1,0 +1,117 @@
+{
+  "id": "tar-stream",
+  "lane": "webdataset-batching",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "data-loader-diagnostic",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "local-tar-stream",
+  "change": "Stream genuine TAR-sharded documents through WebDataset and charge cold conversion separately from reuse.",
+  "hypothesis": "Stream genuine TAR-sharded documents through WebDataset and charge cold conversion separately from reuse.",
+  "outcome": "rejected",
+  "metrics": {
+    "scope": "complete two-core Halo packed data processing, single fresh bake per window/format",
+    "windows": {
+      "heldout": {
+        "rows": 8193,
+        "rank_bounds": [
+          [
+            0,
+            0,
+            4433,
+            4433
+          ],
+          [
+            1,
+            4433,
+            8193,
+            3760
+          ]
+        ],
+        "output_packs": 1861,
+        "output_tokens": 7600271,
+        "rates_rows_s": {
+          "stock": 612.8356645972025,
+          "cold-tar": 575.63408979133,
+          "warm-tar": 592.0653273594451
+        },
+        "source_s": {
+          "stock": 0.261754984036088,
+          "cold-tar": 2.255048792809248,
+          "warm-tar": 0.8805682640522718
+        },
+        "bake_and_read_s": {
+          "stock": 13.369,
+          "cold-tar": 14.233,
+          "warm-tar": 13.838
+        },
+        "speed_vs_control": {
+          "cold-tar": 0.9392960022482961,
+          "warm-tar": 0.9661078190489956
+        },
+        "cold_conversion_s": 1.4549456592649221
+      },
+      "public": {
+        "rows": 100000,
+        "rank_bounds": [
+          [
+            0,
+            0,
+            49567,
+            49567
+          ],
+          [
+            1,
+            49567,
+            100000,
+            50433
+          ]
+        ],
+        "output_packs": 22345,
+        "output_tokens": 91192682,
+        "rates_rows_s": {
+          "stock": 1524.7621371066114,
+          "cold-tar": 1211.0642832921571,
+          "warm-tar": 1400.5798400537822
+        },
+        "source_s": {
+          "stock": 3.309167245402932,
+          "cold-tar": 21.838441958650947,
+          "warm-tar": 9.752526976168156
+        },
+        "bake_and_read_s": {
+          "stock": 65.584,
+          "cold-tar": 82.572,
+          "warm-tar": 71.399
+        },
+        "speed_vs_control": {
+          "cold-tar": 0.7942643995543284,
+          "warm-tar": 0.9185562823008726
+        },
+        "cold_conversion_s": 12.14899005740881
+      }
+    },
+    "heldout_cold_speedup": 0.9392960022482961,
+    "public_cold_speedup": 0.7942643995543284
+  },
+  "evidence": [
+    "profiling/category-data-processing/webdataset/PROTOCOL.md",
+    "profiling/category-data-processing/webdataset/comparison-heldout-public.json",
+    "profiling/category-data-processing/webdataset/arms-heldout-public.tsv",
+    "profiling/category-data-processing/webdataset/comparison-edges.json",
+    "profiling/category-data-processing/webdataset/arm.py",
+    "profiling/category-data-processing/webdataset/runs",
+    "profiling/category-data-processing/independent/webdataset-edges.json",
+    "profiling/category-data-processing/independent/webdataset-heldout.json",
+    "profiling/category-data-processing/independent/webdataset-public.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All original UTF-8 contents and keys, every rank ID/mask, packed row and derived position/causal segment matched. TAR member names and bytes were independently opened using stdlib tarfile. Single-pair research clocks; both-window improvement gate missed."
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:31:21.215287+00:00",
+      "decision": "rejected"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "grouped-model-bpe",
+  "lane": "native-tokenization",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "local-full-stage",
+  "base": "940ebdff8b116ad4c3e14dd0b3e895064c52bc45",
+  "head": "802ca7f9c04c03b6d23736677db4226b75775b34",
+  "change": "Group original-model BPE words into one Encoding.",
+  "hypothesis": "Group original-model BPE words into one Encoding.",
+  "outcome": "rejected",
+  "metrics": {
+    "public_paired_stage": 1.06967,
+    "heldout_paired_stage": 0.98637
+  },
+  "evidence": [
+    "profiling/fused-native-grouped-bpe-cpu16/README.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "IDs, masks, live hooks and reciprocal caches passed. The held-out performance gate failed."
+  },
+  "history": []
+}

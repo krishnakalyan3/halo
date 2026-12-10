@@ -1,0 +1,39 @@
+{
+  "custom_metric": null,
+  "id": "configured-regex-stack",
+  "lane": "sqlite-profiling",
+  "registered_utc": "2026-12-10T09:07:17.881691+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "f2fa0d25561750d2a860dc332e3d1e587baada06",
+  "change": "Set initial private regex stack capacity to 16 after unpacking the fixed original source; preserve the original C preamble.",
+  "hypothesis": "Smaller initial scratch can reduce per-match copies; repeating the original paired trial isolates this configuration.",
+  "scope": "component",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T09:19:23.458369+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "public_raw_median": 1.074055934196838,
+    "public_cold_median": 0.993060212163858,
+    "public_wins": 4,
+    "public_median_projected_6250_saved_s": 0.14330251478531864,
+    "heldout_raw_median": 1.0534854473568833,
+    "heldout_cold_median": 1.022906046159195,
+    "heldout_wins": 5,
+    "heldout_median_projected_6250_saved_s": 0.4531476725878747
+  },
+  "evidence": [
+    "profiling/profile-regex-stack/configured/README.md",
+    "profiling/profile-regex-stack/configured/tested-source.patch",
+    "profiling/profile-regex-stack/configured/independent/verified.json",
+    "profiling/profile-regex-stack/configured/independent/component-gate.json",
+    "profiling/profile-regex-stack/configured/independent/README.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "All 20 fresh workers matched HF gold. Both sets passed the registered raw, win-count and projected overhead thresholds. Independent checks covered 3,256 regex/input pairs, including observed geometric stack growth. Explicit non-default limits on the private regex C API differ; the ordinary Halo worker uses the original unlimited setting."
+  }
+}

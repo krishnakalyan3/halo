@@ -1,0 +1,35 @@
+{
+  "id": "batch-local-short-keys",
+  "lane": "paper-techniques",
+  "registered_utc": "2026-12-10T08:31:20.387955+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "22532dee95d072100cc03406e4388c823b74d630",
+  "change": "Direct-mapped lookup for short raw vocabulary hits in a single deterministic batch.",
+  "hypothesis": "Bypassing byte spelling and a large vocabulary probe for repeated keys saves more than cold setup on both windows.",
+  "scope": "component",
+  "outcome": "screen-passed",
+  "history": [
+    {
+      "utc": "2026-12-10T08:41:26.439189+00:00",
+      "decision": "screen-passed"
+    }
+  ],
+  "metrics": {
+    "public_raw_gain": 1.034865802777379,
+    "public_cold_gain": 1.006423133122671,
+    "public_raw_wins": 5,
+    "heldout_raw_gain": 1.0460562045554507,
+    "heldout_cold_gain": 1.0062314472050873,
+    "heldout_raw_wins": 5
+  },
+  "evidence": [
+    "profiling/paper-short-keys/tested-source.patch",
+    "profiling/paper-short-keys/independent/component-gate.json",
+    "profiling/paper-short-keys/independent/head.json",
+    "profiling/paper-short-keys/independent/parent.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "An independent review found exact original HF outputs and complete byte/length checks, including 16 deliberately colliding key groups, different live vocabularies, and short inputs bordering a protected page. All ten paired raw comparisons improved. The complete cold timings and the separate held-out full-stage test are retained."
+  }
+}

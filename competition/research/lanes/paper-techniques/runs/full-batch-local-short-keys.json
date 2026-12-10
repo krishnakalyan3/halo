@@ -1,0 +1,37 @@
+{
+  "custom_metric": null,
+  "id": "full-batch-local-short-keys",
+  "lane": "paper-techniques",
+  "registered_utc": "2026-12-10T08:40:50.732066+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "22532dee95d072100cc03406e4388c823b74d630",
+  "change": "Measure the same short-key change in the complete 16-worker tokenizer.",
+  "hypothesis": "Cold build, dispatch, per-worker setup and returned data may dilute the positive raw path; both independent 100k windows must improve.",
+  "scope": "full-local-stage",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T08:51:53.151544+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "public_stage_median_ratio": 1.0282442656758377,
+    "public_process_median_ratio": 1.1035769373874127,
+    "public_wins": 2,
+    "heldout_stage_median_ratio": 0.9823128554184243,
+    "heldout_process_median_ratio": 1.002811622501349,
+    "heldout_wins": 1
+  },
+  "evidence": [
+    "profiling/paper-short-keys-cpu16/PROTOCOL.md",
+    "profiling/paper-short-keys-cpu16/source.json",
+    "profiling/paper-short-keys-cpu16/arms.tsv",
+    "profiling/paper-short-keys-cpu16/full-summary.json",
+    "profiling/paper-short-keys-cpu16/independent.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent verification reproduced both immutable source exports, all 12 cold processes and both ordered digest streams against earlier golden jobs. The public stage passed while the disjoint stage won only 1/3 pairs and regressed in the median."
+  }
+}

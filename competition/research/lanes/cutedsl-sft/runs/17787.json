@@ -1,0 +1,49 @@
+{
+  "id": "17787",
+  "lane": "cutedsl-sft",
+  "record_origin": "import of retained source evidence or an existing registered trial",
+  "scope": "baseline-preparation",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Prepare authentic UltraChat training data at the 1,024-token point.",
+  "hypothesis": "Prepare authentic UltraChat training data at the 1,024-token point.",
+  "outcome": "verified-baseline",
+  "metrics": {
+    "canonical_rows_or_completions": 6400,
+    "seq": 1024,
+    "dp": 8,
+    "canonical_bytes": 68604457,
+    "canonical_sha256": "56e488d12b7a8d4cb114d98c79ddb48e92def94b21d4796a929fbff80f45694b",
+    "training_steps": 0
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/results/17787/allocation.txt",
+    "profiling/cutedsl-b300/sft/results/17787/canonical-verified.json",
+    "profiling/cutedsl-b300/sft/results/17787/data-build.json",
+    "profiling/cutedsl-b300/sft/results/17787/instruments.sha256"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Complete post-build SHA-256 re-read matched the kit build and sidecar; actual immutable checkout and identical reference-kit tree verified. This is a prepared input, with no training speed measurement."
+  },
+  "history": [
+    {
+      "utc": "2026-12-10T08:28:09.945847+00:00",
+      "decision": "source-correction",
+      "as_registered": {
+        "base": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+        "head": "f46dfdbb0bd1217101ed308fd449485d0602d01e"
+      },
+      "actual": {
+        "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+        "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+      },
+      "evidence": "profiling/cutedsl-b300/sft/results/17787/allocation.txt",
+      "note": "Original registration named the upstream kit. The actual checkout was a1cd; all reference-kit blobs are byte-identical across these commits."
+    },
+    {
+      "utc": "2026-12-10T08:28:10.022308+00:00",
+      "decision": "verified-baseline"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "custom_metric": {
+    "field": "all_ranks_ready_s",
+    "direction": "lower",
+    "min_pairs": 5,
+    "noise_floor": 0.01,
+    "deviations": 4,
+    "noise_on": "elapsed seconds"
+  },
+  "protocol_sha256": {
+    "profiling/category-weight-loading/bf16-first-use/README.md": "ec6f5b4baba0868e3fe7e20c062d8f5e791951a39ed5049ac8cdca25f78ded9c"
+  },
+  "id": "bf16-first-use-stock",
+  "lane": "weight-loading",
+  "registered_utc": "2026-12-10T09:48:38.093792+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Repeat the stock eight-rank policy load with the reference BF16 compute context for the following evaluation forward.",
+  "hypothesis": "The raw evaluation after loading should reproduce the mixed-precision context and exposed logits dtype of the stock trainer on real inputs.",
+  "scope": "custom-workload",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:49:16.770822+00:00",
+      "decision": "registered-timing-arm",
+      "job": "17808",
+      "dependency": "afterany:17806,singleton",
+      "conversion": {
+        "job": 17789,
+        "accounting": "COMPLETED|0:0"
+      },
+      "instrument_sha256": {
+        "arm.sbatch": "0b75cfb37054f3e32f3a04d55e538c9ac3319da74bf7d547966cb0adbcf10879",
+        "measure.py": "65be4db21ef71bd1ae55f1e612ebdd7d0267751f3cde370b40e13b2306955afe"
+      }
+    }
+  ],
+  "metrics": {},
+  "evidence": [
+    "profiling/category-weight-loading/bf16-first-use/README.md",
+    "profiling/category-weight-loading/bf16-first-use/17808-registration.json",
+    "profiling/category-weight-loading/bf16-first-use/independent/verified.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  },
+  "job": "17808"
+}

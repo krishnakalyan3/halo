@@ -1,0 +1,61 @@
+{
+  "custom_metric": null,
+  "id": "17793",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T08:42:45.852716+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Measure the accepted training checkout with the ordinary Mistral SFT EP8 reference at 1024x1.",
+  "hypothesis": "This single stock launch establishes full-checkpoint fit, real eight-rank batch order, loss and training tokens/s/GPU across kit steps 6 through 25.",
+  "scope": "official-single-point",
+  "outcome": "verified-baseline",
+  "history": [
+    {
+      "utc": "2026-12-10T08:42:45.953813+00:00",
+      "event": "Slurm submission bound to existing experiment",
+      "job": "17793",
+      "original_source": {
+        "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+        "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3"
+      },
+      "workspace_checkpoint": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "schedule_receipt": "profiling/cutedsl-b300/sft/schedules/17793.json",
+      "decision": "allocation-registered"
+    },
+    {
+      "utc": "2026-12-10T09:26:00.298584+00:00",
+      "decision": "verified-baseline"
+    }
+  ],
+  "metrics": {
+    "stock_tokens_per_s_per_gpu": 1096.3396970791982,
+    "stock_peak_allocated_gib_per_gpu": 233.16567707061768,
+    "stock_peak_reserved_gib_per_gpu": 244.376953125,
+    "stock_seconds_in_steps_6_to_25": 18.680341553408653,
+    "stock_steady_tokens": 163840,
+    "stock_wall_to_first_step_s": 841.6732425689697,
+    "stock_seconds_to_measured_window": 845.7866811752319,
+    "stock_launch_wall_s": 882.7,
+    "first_loss": 1.063822865486145,
+    "last_loss": 1.0840256214141846,
+    "sequence_length": 1024,
+    "batch_per_gpu": 1,
+    "steps": 25,
+    "gpus": 8
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/schedules/17793.json",
+    "profiling/cutedsl-b300/sft/results/17793/stock-readback.json",
+    "profiling/cutedsl-b300/sft/results/17793/stock-measure/measure.json",
+    "profiling/cutedsl-b300/sft/results/17793/stock-measure/recording.json",
+    "profiling/cutedsl-b300/sft/results/17793/stock-measure/launch.json",
+    "profiling/cutedsl-b300/sft/results/17793/nccl.json",
+    "profiling/cutedsl-b300/independent/stock-17793.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/independent/stock-inputs.json"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Measured the real 119B stock SFT training point at 1,024 × batch 1. Independent replay validated all 25 optimizer steps, all 74 kit paths, exact 200 GPU microbatch content/layout digests and canonical positions across eight ranks, and 6,400 prepared completion-labeled rows. All eight GPUs trained. Single stock launch; whole-sweep and candidate gain are still unmeasured."
+  },
+  "job": "17793"
+}

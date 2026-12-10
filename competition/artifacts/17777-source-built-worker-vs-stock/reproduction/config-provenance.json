@@ -1,0 +1,20 @@
+{
+  "recipe": "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml",
+  "template_sha256": "5ec292d7736b23e1213c716bcad30267a3ee908d639c7bf9f32dd10f2f5a93ea",
+  "paired-head-1": {
+    "config_sha256": "37f02d3dc2d874b17207a1f7b37282218fb7201f220f816855bd494e92330504",
+    "paths": {
+      "REF_DATA": "/scratch/paired/sample/head-1/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet",
+      "REF_OUTPUT_DIR": "/scratch/paired/sample/head-1/output",
+      "REF_MODEL_DIR": "/scratch/hf/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d"
+    }
+  },
+  "empty-cache-replay": {
+    "config_sha256": "903b6956ad1aeb14673d0643273f01a229572fa42f51ce2f670d76bd9fbfca1d",
+    "paths": {
+      "REF_DATA": "/scratch/reference/measure/mistral-small-4-tokenization-cpu16/sample/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet",
+      "REF_OUTPUT_DIR": "/scratch/reference/measure/mistral-small-4-tokenization-cpu16/sample/output",
+      "REF_MODEL_DIR": "/scratch/hf/hub/models--mistralai--Mistral-Small-4-119B-2603/snapshots/a11f36bebf709121056b1dbcc943d1c6afbe494d"
+    }
+  }
+}

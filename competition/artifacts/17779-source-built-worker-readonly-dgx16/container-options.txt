@@ -1,0 +1,5 @@
+--read-only
+--tmpfs
+/tmp:rw,exec,nosuid,nodev,size=8g
+--tmpfs
+/root:rw,nosuid,nodev,mode=0700,size=1g

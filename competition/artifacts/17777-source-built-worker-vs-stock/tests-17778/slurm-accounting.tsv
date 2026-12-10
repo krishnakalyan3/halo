@@ -1,0 +1,2 @@
+job|state|exit_code|node|submit_line
+17778|COMPLETED|0:0|dgx14|sbatch --parsable --nodelist=dgx14 --job-name=halo-mistral-tokenization --dependency=afterany:17777,singleton slurm/mistral-tokenization.sbatch --verify-candidate a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3

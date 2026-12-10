@@ -1,0 +1,551 @@
+{
+  "commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "pass": true,
+  "checks": {
+    "1/standard": true,
+    "1/map_pass": true,
+    "1/map_upper": true,
+    "1/shard_pass": true,
+    "1/select_pass": true,
+    "1/with_format_pass": true,
+    "1/with_format_upper": true,
+    "1/dataset_subclass_map": true,
+    "4/standard": true,
+    "4/map_pass": true,
+    "4/map_upper": true,
+    "4/shard_pass": true,
+    "4/select_pass": true,
+    "4/with_format_pass": true,
+    "4/with_format_upper": true,
+    "4/dataset_subclass_map": true,
+    "custom_result_filter": true,
+    "same_file_selection_0": true,
+    "same_file_selection_1": true,
+    "same_file_selection_2": true
+  },
+  "raw": {
+    "methods": {
+      "4/standard": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 0
+      },
+      "4/map_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 1
+      },
+      "4/map_upper": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "last": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "hook_calls": 1
+      },
+      "4/shard_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 4
+      },
+      "4/select_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 4
+      },
+      "1/standard": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 0
+      },
+      "1/map_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 1
+      },
+      "1/map_upper": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "last": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "hook_calls": 1
+      },
+      "1/shard_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 0
+      },
+      "1/select_pass": {
+        "rows": 384,
+        "oracle_differences": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "hook_calls": 0
+      }
+    },
+    "formats": {
+      "4/with_format_pass": {
+        "wrong": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "with_format_calls_on_source": []
+      },
+      "4/with_format_upper": {
+        "wrong": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "with_format_calls_on_source": []
+      },
+      "4/dataset_subclass_map": {
+        "wrong": 0,
+        "first": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "with_format_calls_on_source": []
+      },
+      "1/with_format_pass": {
+        "wrong": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "with_format_calls_on_source": [
+          "arrow"
+        ]
+      },
+      "1/with_format_upper": {
+        "wrong": 0,
+        "first": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "with_format_calls_on_source": [
+          "arrow"
+        ]
+      },
+      "1/dataset_subclass_map": {
+        "wrong": 0,
+        "first": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "with_format_calls_on_source": []
+      }
+    },
+    "cache_and_filter": {
+      "selections": [
+        {
+          "slice": 0,
+          "expected_rows": 8,
+          "mismatches": 0,
+          "rows": 8,
+          "result_files": [
+            "cache-147d12b1e6349b907aa7484008928b52.arrow",
+            "cache-93aabe51dc5fe992819a88c4ed830937.arrow"
+          ]
+        },
+        {
+          "slice": 1,
+          "expected_rows": 8,
+          "mismatches": 0,
+          "rows": 8,
+          "result_files": [
+            "cache-b6a731ccddc2b285efd6e6792c27d7f2.arrow",
+            "cache-e5bb9dfcba18bbe23246387259f4e189.arrow"
+          ]
+        },
+        {
+          "slice": 0,
+          "expected_rows": 8,
+          "mismatches": 0,
+          "rows": 8,
+          "result_files": [
+            "cache-147d12b1e6349b907aa7484008928b52.arrow",
+            "cache-93aabe51dc5fe992819a88c4ed830937.arrow"
+          ]
+        }
+      ],
+      "result_filter": {
+        "hook_calls": 1,
+        "ordered_ids": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    }
+  }
+}

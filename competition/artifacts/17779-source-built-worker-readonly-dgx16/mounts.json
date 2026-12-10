@@ -1,0 +1,52 @@
+{
+  "/": {
+    "options": [
+      "ro",
+      "relatime"
+    ],
+    "fs": "overlay"
+  },
+  "/tmp": {
+    "options": [
+      "rw",
+      "nosuid",
+      "nodev",
+      "relatime"
+    ],
+    "fs": "tmpfs"
+  },
+  "/root": {
+    "options": [
+      "rw",
+      "nosuid",
+      "nodev",
+      "noexec",
+      "relatime"
+    ],
+    "fs": "tmpfs"
+  },
+  "/workspace": {
+    "options": [
+      "ro",
+      "noatime",
+      "nodiratime"
+    ],
+    "fs": "ext4"
+  },
+  "/scratch": {
+    "options": [
+      "rw",
+      "noatime",
+      "nodiratime"
+    ],
+    "fs": "ext4"
+  },
+  "/results": {
+    "options": [
+      "rw",
+      "noatime",
+      "nodiratime"
+    ],
+    "fs": "nfs4"
+  }
+}

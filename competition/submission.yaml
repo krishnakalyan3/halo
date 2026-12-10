@@ -31,10 +31,10 @@ track: "opt-mistral"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Reduce rejection-filter overhead in raw-text tokenization"
+title: "Accelerate raw-text tokenization with a source-built Hugging Face BPE worker"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "After raw-text tokenization, use Arrow to read one attention-mask value per row and identify invalid rows. This avoids decoding every token list into Python to filter rejections."
+description: "Halo splits eligible raw text by byte length, decodes eligible Parquet pages concurrently, and writes IDs and masks to Arrow. In deterministic Hugging Face byte-level BPE workers, Halo compiles an ID-only helper from bundled Oniguruma source, returns whole-vocabulary hits directly and calls the original Hugging Face BPE model on misses. Custom and unsupported inputs use the original tokenizer path."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -71,22 +71,22 @@ run:
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
-  repeats: 3
-  baseline: 3908500.1
-  value: 4769854.2
+  repeats: 5
+  baseline: 3834481.0
+  value: 9052678.1
   seed: null
   conditions: 'reference row mistral-small-4-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
-    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base f46dfdbb0bd1217101ed308fd449485d0602d01e, gain 1.2204 (+22.04%): the geometric mean of the speedups
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 5 interleaved
+    repeats per side, base f46dfdbb0bd1217101ed308fd449485d0602d01e, gain 2.3609 (+136.09%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 45.7/39.1, 32.7. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 4.8/6.6. The head''s warm-up launch in the clock over its measured median: whole sample 0.91. CPU seconds
-    in the clock per pinned CPU and second, the median base/head: whole sample 0.71/0.67 by process tree, -/- by cgroup.'
+    head''s warm-up launch: whole sample 44.6/29.1, 28.4. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 15.7/15.5. The head''s warm-up launch in the clock over its measured median: whole sample 0.97. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.69/0.59 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 3908500.1
-    value: 4769854.2
+    baseline: 3834481.0
+    value: 9052678.1
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -160,21 +160,31 @@ builds_on:
   - "https://github.com/whitecircle/halo/tree/f46dfdbb0bd1217101ed308fd449485d0602d01e"
   - "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603/tree/a11f36bebf709121056b1dbcc943d1c6afbe494d"
   - "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/tree/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+  - "https://github.com/huggingface/transformers/blob/v5.26.0/src/transformers/tokenization_utils_tokenizers.py"
+  - "https://github.com/huggingface/tokenizers/blob/v0.23.3/tokenizers/src/tokenizer/mod.rs"
+  - "https://github.com/huggingface/datasets/blob/5.2.0/src/datasets/arrow_dataset.py"
+  - "https://arrow.apache.org/docs/24.0/python/generated/pyarrow.Array.html"
+  - "https://github.com/huggingface/datasets/blob/5.2.0/src/datasets/packaged_modules/parquet/parquet.py"
+  - "https://arrow.apache.org/docs/24.0/python/generated/pyarrow.parquet.ParquetFile.html"
+  - "https://github.com/apache/parquet-format/blob/master/src/main/thrift/parquet.thrift"
+  - "https://github.com/apache/thrift/blob/v0.22.0/doc/specs/thrift-compact-protocol.md"
+  - "https://static.crates.io/crates/onig_sys/onig_sys-69.9.3.crate"
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts:
-  - "competition/artifacts/17656-signed-indices/result.json"
-  - "competition/artifacts/17656-signed-indices/report.txt"
-  - "competition/artifacts/17656-signed-indices/sample"
-  - "competition/artifacts/17656-signed-indices/tests-17655"
-  - "competition/artifacts/17656-signed-indices/tests-17663"
-  - "competition/artifacts/17656-signed-indices/reproduction"
+  - "competition/artifacts/17777-source-built-worker-vs-stock/result.json"
+  - "competition/artifacts/17777-source-built-worker-vs-stock/report.txt"
+  - "competition/artifacts/17777-source-built-worker-vs-stock/sample"
+  - "competition/artifacts/17777-source-built-worker-vs-stock/tests-17778"
+  - "competition/artifacts/17777-source-built-worker-vs-stock/reproduction"
+  - "competition/artifacts/17779-source-built-worker-readonly-dgx16/launches.md"
+
 agents: [{name: "Codex", model: "GPT-6.2 Astra"}]
 notes: "Private development checkpoint. Slurm pinned 16 physical CPU cores on dgx14, a B300 node. The reference row uses zero GPU compute. The manifest reserves one GPU slot by competition convention."
-limitations: "The measured result covers CPU raw-text tokenization. A split with rejected rows stores the indices of retained rows in memory. End-to-end training time and peak memory for rejection-heavy datasets have not been measured."
+limitations: "Measured on Mistral Small 4 raw-text tokenization with 16 CPU cores and cold map caches. In the instrumented comparison with the preceding checkpoint, peak process-tree PSS rose from 6.740 to 9.443 GiB. Native acceleration needs supported Linux fork workers and a working local C/C++ toolchain. The packaged reader and tokenizer handle unsupported inputs. Changing special-token splitting on an existing single-process cache can reuse stale IDs in both upstream and this revision."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

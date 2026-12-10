@@ -1,0 +1,144 @@
+"""Audit raw-text tokenization and the worker shards actually dispatched on a skewed contiguous corpus."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+
+def digest(value):
+    payload = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def fixture(eos):
+    phrases = ["café 👩🏽‍💻", "مرحبا １２３", "漢字とかな", "cafe\u0301 é", "x\x00y", "line\nline", eos]
+    rows = []
+    for index in range(384):
+        phrase = phrases[index % len(phrases)]
+        text = f"[document {index:06d}] " + ((phrase + " ") * (16 if index < 128 else 6))
+        if index == 0 or index == 382 or index % 47 == 3:
+            text = None
+        elif index == 1 or index == 383 or index % 41 == 5:
+            text = ""
+        elif index % 31 == 7:
+            text = "repeated text"
+        elif index % 23 == 11:
+            text = " \t\n"
+        rows.append(text)
+    return rows
+
+
+def observe_shards(dataset_type, partitions):
+    # Python's profile event observes the actual return from the sharding routine in the driver.
+    # The source includes an explicit position marker that Halo removes before writing tokenized rows.
+    driver = os.getpid()
+
+    def returned(frame, event, value):
+        if event != "return" or frame.f_code.co_name != "shard" or os.getpid() != driver:
+            return
+        if not isinstance(value, dataset_type) or "source_row" not in value.column_names:
+            return
+        positions = list(value["source_row"])
+        if not positions or positions != list(range(positions[0], positions[-1] + 1)):
+            raise AssertionError("Map dispatched an empty or noncontiguous source shard")
+        interval = (positions[0], positions[-1] + 1)
+        partitions.add(interval)
+
+    return returned
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    options = parser.parse_args()
+    snapshot = options.tokenizer.resolve(strict=True)
+    tokenizer_file = snapshot / "tokenizer.json"
+    if not tokenizer_file.is_file():
+        parser.error("--tokenizer must be a local snapshot containing tokenizer.json")
+    sys.path.insert(0, str(Path.cwd()))
+    import pyarrow as pa
+    from datasets import Dataset
+    from halo.data.pipeline.coordinated_map import scratch_dataset_maps
+    from halo.data.preprocessed import tokenization
+    from halo.data.preprocessed.metadata import PreprocessingConfig
+    from halo.data.preprocessed.prepare_dataset_tool import load_tokenizer
+
+    assert Path(tokenization.__file__).resolve().is_relative_to(Path.cwd().resolve())
+    workers, limit = 4, 48
+    config = PreprocessingConfig(
+        model_name_or_path=str(snapshot), mode="text", text_field="body", num_proc=workers,
+        pack_sequences=False, append_eos=True, max_length=limit,
+    )
+    tokenizer = load_tokenizer(config)
+    assert isinstance(tokenizer.eos_token, str) and tokenizer.eos_token_id is not None
+    texts = fixture(tokenizer.eos_token)
+    # Three physical chunks, including a middle chunk with nonzero Arrow buffer offsets.
+    chunks = [
+        pa.array(["padding", *part], type=pa.large_string()).slice(1)
+        for part in (texts[:81], texts[81:201], texts[201:])
+    ]
+    dataset = Dataset(pa.table({"body": pa.chunked_array(chunks), "source_row": list(range(len(texts)))}))
+    assert dataset._indices is None
+    expected = []
+    scalar_lengths = []
+    for text in texts:
+        if not text:
+            expected.append(None)
+            continue
+        ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+        scalar_lengths.append(len(ids))
+        expected.append(ids[: limit - 1] + [tokenizer.eos_token_id])
+    assert min(scalar_lengths) < limit < max(scalar_lengths)
+    valid = [ids for ids in expected if ids is not None]
+    masks = [[1] * len(ids) for ids in valid]
+    observed = set()
+    with tempfile.TemporaryDirectory(prefix="halo-shard-audit-") as scratch, scratch_dataset_maps(
+        str(Path(scratch) / "map")
+    ):
+        previous = sys.getprofile()
+        sys.setprofile(observe_shards(Dataset, observed))
+        try:
+            result = tokenization.tokenize_dataset(dataset, tokenizer, config)
+        finally:
+            sys.setprofile(previous)
+        assert result.column_names == ["input_ids", "attention_mask"]
+        assert result.features.arrow_schema.field("input_ids").type == pa.list_(pa.int32())
+        assert result.features.arrow_schema.field("attention_mask").type == pa.list_(pa.int8())
+        values = result[:]
+        assert values == {"input_ids": valid, "attention_mask": masks}, "Ordered tokens or masks differ from scalar HF"
+        semantics = {
+            "fixture": "contiguous-skewed-text-v1", "input_rows": len(dataset), "input_sha256": digest(texts),
+            "max_length": limit, "eos_id": tokenizer.eos_token_id,
+            "tokenizer_json_sha256": hashlib.sha256(tokenizer_file.read_bytes()).hexdigest(),
+            "columns": result.column_names, "features": result.features.to_dict(), "rows": len(result),
+            "rejected": len(texts) - len(valid), "tokens": sum(map(len, valid)),
+            "ordered_output_sha256": digest(values), "first_ids_sha256": digest(valid[0]),
+            "last_ids_sha256": digest(valid[-1]),
+        }
+        shards = sorted(observed)
+        assert len(shards) == workers, f"Expected {workers} dispatched source shards, observed {shards}"
+        evidence = []
+        next_row = output_offset = 0
+        for rank, (start, stop) in enumerate(shards):
+            assert start == next_row, "Gap or overlap between source shards"
+            corpus = texts[start:stop]
+            reference = [ids for ids in expected[start:stop] if ids is not None]
+            assert reference and values["input_ids"][output_offset : output_offset + len(reference)] == reference
+            evidence.append({
+                "rank": rank, "first_input_row": start, "stop_input_row": stop, "input_rows": len(corpus),
+                "utf8_bytes": sum(len(text.encode("utf-8")) for text in corpus if text),
+                "null_rows": corpus.count(None), "empty_rows": corpus.count(""), "output_rows": len(reference),
+                "first_ids_sha256": digest(reference[0]), "last_ids_sha256": digest(reference[-1]),
+            })
+            next_row, output_offset = stop, output_offset + len(reference)
+        assert next_row == len(dataset) and output_offset == len(result)
+    options.output.write_text(json.dumps({"semantics": semantics, "partition": evidence}, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

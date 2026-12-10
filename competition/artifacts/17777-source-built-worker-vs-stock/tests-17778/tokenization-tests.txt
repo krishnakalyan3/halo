@@ -1,0 +1,66 @@
+Running 184 items in this shard
+...............................................ss.sssssssssssssss.sssss. [ 39%]
+.................sss.....s.s...........ss.sssssssssssssssssssssssss..... [ 78%]
+......ssssssssssssssssssssss..ssssssssss                                 [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .dyn_int8_act_int4_wei_cpu_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx.block_sparse_layout import BlockSparseLayout
+
+../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+../usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62
+  /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+tests/cpu/data/test_rejection_sentinels.py: 75 warnings
+  /usr/local/lib/python3.12/dist-packages/multiprocess/popen_fork.py:66: DeprecationWarning: This process (pid=476) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/cpu/data/test_packed_span_policy.py::test_every_route_masks_a_terminated_row_identically[no-marker]
+  /workspace/halo/data/completion_spans.py:392: UserWarning: Could not find response key `<resp>` in the following instance: example 0 This instance will be ignored in loss calculation. Note, if this happens often, consider increasing the `max_length`.
+    spans = resolve_spans_or_warn(
+
+tests/cpu/data/test_packed_span_policy.py::test_every_route_masks_a_terminated_row_identically[no-marker]
+  /workspace/halo/data/collators/packing.py:264: UserWarning: Could not find response key `[10, 11]` in the following instance: t20 t21 t22 t1 This instance will be ignored in loss calculation. Note, if this happens often, consider increasing the `max_length`.
+    spans = resolve_spans_or_warn(
+
+tests/cpu/data/test_packed_span_policy.py::test_every_route_masks_a_terminated_row_identically[no-marker]
+  /workspace/halo/data/collators/packing.py:343: UserWarning: Could not find response key `[10, 11]` in the following instance: t20 t21 t22 t1 This instance will be ignored in loss calculation. Note, if this happens often, consider increasing the `max_length`.
+    spans = resolve_spans_or_warn(
+
+tests/cpu/data/test_packed_span_policy.py::test_every_route_masks_a_terminated_row_identically[no-marker]
+  /workspace/halo/data/completion_spans.py:392: UserWarning: Could not find response key `<resp>` in the following instance: t20 t21 t22 t1 This instance will be ignored in loss calculation. Note, if this happens often, consider increasing the `max_length`.
+    spans = resolve_spans_or_warn(
+
+tests/cpu/data/test_packed_span_policy.py::test_the_padded_route_still_drops_a_terminator_less_turn
+  /workspace/halo/data/completion_spans.py:392: UserWarning: Response key `<resp>` matched but no completion span has a terminator in the following instance: example 0 This instance will be ignored in loss calculation. Note, if this happens often, check for truncated final turns (e.g. increase `max_length`) or reconsider `train_on_last_assistant_only`.
+    spans = resolve_spans_or_warn(
+
+tests/cpu/data/test_packed_span_policy.py::test_the_padded_route_still_drops_a_terminator_less_turn
+  /workspace/halo/data/completion_spans.py:392: UserWarning: Response key `<resp>` matched but no completion span has a terminator in the following instance: t20 t10 t11 t30 t31 This instance will be ignored in loss calculation. Note, if this happens often, check for truncated final turns (e.g. increase `max_length`) or reconsider `train_on_last_assistant_only`.
+    spans = resolve_spans_or_warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [35] tests/common/tokenizers.py:47: tokenizer Qwen/Qwen3-0.6B is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: config Qwen/Qwen3-0.6B is not in the local HF cache
+SKIPPED [18] tests/common/tokenizers.py:47: tokenizer openai/gpt-oss-20b is not in the local HF cache
+SKIPPED [6] tests/common/tokenizers.py:47: tokenizer zai-org/GLM-4.7-Flash is not in the local HF cache
+SKIPPED [21] tests/common/tokenizers.py:47: tokenizer google/gemma-4-26B-A4B-it is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: tokenizer google/gemma-3-4b-it is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: tokenizer Qwen/Qwen3.5-35B-A3B is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: tokenizer nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: tokenizer mistralai/Mistral-Small-4-119B-2603 is not in the local HF cache
+SKIPPED [1] tests/common/tokenizers.py:47: processor Qwen/Qwen2.5-VL-3B-Instruct is not in the local HF cache
+98 passed, 86 skipped, 99 warnings in 30.56s

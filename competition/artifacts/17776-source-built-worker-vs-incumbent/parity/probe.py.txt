@@ -1,0 +1,132 @@
+"""Compare raw-text preprocessing from a checkout with a scalar oracle, outside benchmark timing."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+
+def digest(value):
+    payload = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def describe_output(dataset):
+    columns = dataset.column_names
+    values = dataset[:]
+    return {
+        "rows": len(dataset),
+        "columns": columns,
+        "features": dataset.features.to_dict(),
+        "ordered_rows_sha256": digest([[values[name][i] for name in columns] for i in range(len(dataset))]),
+        "column_sha256": {name: digest(values[name]) for name in columns},
+        "tokens": sum(map(len, values["input_ids"])),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tokenizer", type=Path, required=True, help="Local, pinned Mistral tokenizer snapshot")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    snapshot = args.tokenizer.resolve(strict=True)
+    if not (snapshot / "tokenizer.json").is_file():
+        parser.error("--tokenizer must be the local snapshot directory containing tokenizer.json")
+    # This file lives outside the repository. Import the checkout being tested.
+    sys.path.insert(0, str(Path.cwd()))
+    from datasets import Dataset
+    from halo.data.pipeline.coordinated_map import coordinated_pack, scratch_dataset_maps
+    from halo.data.preprocessed.metadata import PreprocessingConfig
+    from halo.data.preprocessed.prepare_dataset_tool import load_tokenizer
+    from halo.data.preprocessed.tokenization import tokenize_dataset
+
+    from halo.data.preprocessed import tokenization as implementation
+    assert Path(implementation.__file__).resolve().is_relative_to(Path.cwd().resolve()), implementation.__file__
+    defaults = dict(model_name_or_path=str(snapshot), mode="text", text_field="body", num_proc=2)
+    tokenizer = load_tokenizer(PreprocessingConfig(**defaults))
+    boundary = "Each byte counts in this sentence."
+    texts = [
+        None, "", " ", "\t\n", "x", boundary, boundary + " Again.",
+        "café", "cafe\u0301", "漢字とかな", "مرحبا", "👩🏽‍💻", "a\x00b",
+        "long document " * 39, tokenizer.eos_token, "left" + tokenizer.eos_token + "right",
+    ]
+    assert isinstance(tokenizer.eos_token, str) and tokenizer.eos_token_id is not None
+    encoded = {
+        t: tokenizer(t, add_special_tokens=False, truncation=False)["input_ids"] for t in texts if t
+    }
+    limit = len(encoded[boundary])
+    assert len(encoded["x"]) < limit < len(encoded[boundary + " Again."])
+    # Repeated literal special tokens give us exactly one below, at, and one above
+    # the cutoff on the pinned tokenizer, including documents already ending in EOS.
+    boundary_rows = []
+    for n in (limit - 1, limit, limit + 1):
+        text = tokenizer.eos_token * n
+        encoded[text] = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
+        assert len(encoded[text]) == n
+        boundary_rows.append(len(texts))
+        texts.append(text)
+    # A noncontiguous logical view with duplicates and a fully rejected first worker shard.
+    source = Dataset.from_dict({"body": texts, "labels": [[99]] * len(texts), "id": list(range(len(texts)))})
+    order = [0, 1] * 620 + [13, 4, 10, 1, 15, 5, 2, 9, 3, 12, 8, 6, 14, 4, 7, 0, 11] * 65 + boundary_rows
+    view = source.select(order)
+    logical_texts = [texts[i] for i in order]
+    report = {
+        "fixture": "raw-text-equivalence-v1",
+        "input_rows": len(order),
+        "input_sha256": digest(logical_texts),
+        "max_length": limit,
+        "eos_id": tokenizer.eos_token_id,
+        "scalar_boundary_lengths": {k: len(encoded[k]) for k in ["x", boundary, boundary + " Again."]},
+        "cases": {},
+    }
+    with tempfile.TemporaryDirectory(prefix="halo-equivalence-") as temp:
+        for pack in (False, True):
+            for append in (False, True):
+                case = f"packed-{int(pack)}_eos-{int(append)}"
+                config = PreprocessingConfig(**defaults, max_length=limit, pack_sequences=pack, append_eos=append)
+                ids = []
+                for t in logical_texts:
+                    if not t:
+                        continue
+                    tokens = list(encoded[t]) if pack else encoded[t][:limit - int(append)]
+                    if append:
+                        tokens = tokens + [tokenizer.eos_token_id]
+                    if tokens:
+                        ids.append(tokens)
+                expected = {"input_ids": ids, "attention_mask": [[1] * len(tokens) for tokens in ids]}
+                with scratch_dataset_maps(str(Path(temp) / case)):
+                    out = tokenize_dataset(view, tokenizer, config)
+                    if out[:] != expected:
+                        raise AssertionError(f"{case}: output rows, masks, IDs or order disagree with scalar tokenizer")
+                    checks = {"rejected": len(view) - len(out), "tokenized": describe_output(out)}
+                    if pack:
+                        baked = coordinated_pack(out, limit, strategy=config.packing_strategy, num_proc=2)
+                        # Independently supply the scalar oracle's rows to Halo's stock packer. Use a
+                        # separate scratch cache, so it cannot reload the output it is checking.
+                        with scratch_dataset_maps(str(Path(temp) / (case + "-oracle-packed"))):
+                            reference = Dataset.from_dict(expected, features=out.features)
+                            reference = coordinated_pack(reference, limit, strategy=config.packing_strategy, num_proc=2)
+                            if baked[:] != reference[:]:
+                                raise AssertionError(f"{case}: packed rows differ from packed scalar-tokenizer rows")
+                        checks["packed"] = describe_output(baked)
+                    report["cases"][case] = checks
+
+        for invalid in ([None, "", None], [0, 123, -7]):
+            config = PreprocessingConfig(**defaults, max_length=limit)
+            label = "all-invalid-text" if invalid[0] is None else "all-invalid-number"
+            with scratch_dataset_maps(str(Path(temp) / label)):
+                try:
+                    tokenize_dataset(Dataset.from_dict({"body": invalid}), tokenizer, config)
+                except ValueError as error:
+                    if "Every example in the 'train' split was dropped" not in str(error):
+                        raise
+                else:
+                    raise AssertionError(f"{label}: expected an all-rejected split error")
+            report["cases"][label] = {"input_rows": len(invalid), "outcome": "all-rejected ValueError"}
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

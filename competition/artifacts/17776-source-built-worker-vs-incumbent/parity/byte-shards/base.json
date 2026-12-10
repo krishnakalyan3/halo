@@ -1,0 +1,86 @@
+{
+  "partition": [
+    {
+      "empty_rows": 3,
+      "first_ids_sha256": "bb29754edd448ac2d0d60290594e0e7157dd9c211fb674fb926a5dc4c9411aab",
+      "first_input_row": 0,
+      "input_rows": 64,
+      "last_ids_sha256": "cbd5813a2e252d3eca35f3108d38bf6ecd7bc659692dd33cd84a298a8e35a5c2",
+      "null_rows": 3,
+      "output_rows": 58,
+      "rank": 0,
+      "stop_input_row": 64,
+      "utf8_bytes": 11613
+    },
+    {
+      "empty_rows": 1,
+      "first_ids_sha256": "13679b69116c24cb19a17afa9398632de3ae709c45783ac4d74a453b6e8acb9a",
+      "first_input_row": 64,
+      "input_rows": 56,
+      "last_ids_sha256": "8a6f624309eba7d099209be413ed7efa63065ea1c62db4d3f1c6ef4b74b186c8",
+      "null_rows": 1,
+      "output_rows": 54,
+      "rank": 1,
+      "stop_input_row": 120,
+      "utf8_bytes": 11300
+    },
+    {
+      "empty_rows": 3,
+      "first_ids_sha256": "fb95894134763452825c4091120805d01e913c44dcc044f417444141681e6660",
+      "first_input_row": 120,
+      "input_rows": 128,
+      "last_ids_sha256": "cee7dd2a4fac6ae1b2550f0fe4cf2f68ce5d599336f29797166e4e2b16d443cd",
+      "null_rows": 3,
+      "output_rows": 122,
+      "rank": 2,
+      "stop_input_row": 248,
+      "utf8_bytes": 11266
+    },
+    {
+      "empty_rows": 5,
+      "first_ids_sha256": "5542345c6f28959e0159ebd0c213878232ccdc3c19088f31becb9d333bbddc78",
+      "first_input_row": 248,
+      "input_rows": 136,
+      "last_ids_sha256": "d3eef21fdc2191624a067b2b0818fe340cae87e370de2ae418c5952831eced83",
+      "null_rows": 4,
+      "output_rows": 127,
+      "rank": 3,
+      "stop_input_row": 384,
+      "utf8_bytes": 11314
+    }
+  ],
+  "semantics": {
+    "columns": [
+      "input_ids",
+      "attention_mask"
+    ],
+    "eos_id": 2,
+    "features": {
+      "attention_mask": {
+        "_type": "List",
+        "feature": {
+          "_type": "Value",
+          "dtype": "int8"
+        }
+      },
+      "input_ids": {
+        "_type": "List",
+        "feature": {
+          "_type": "Value",
+          "dtype": "int32"
+        }
+      }
+    },
+    "first_ids_sha256": "bb29754edd448ac2d0d60290594e0e7157dd9c211fb674fb926a5dc4c9411aab",
+    "fixture": "contiguous-skewed-text-v1",
+    "input_rows": 384,
+    "input_sha256": "41efe6ddefc9a50897a6be27603d43508747f151375b9ed917357c3482f50970",
+    "last_ids_sha256": "d3eef21fdc2191624a067b2b0818fe340cae87e370de2ae418c5952831eced83",
+    "max_length": 48,
+    "ordered_output_sha256": "fb9833ad8942d3edd8c64057da66f173b3efa2de50b6cc2a785b715cb68ae4fb",
+    "rejected": 23,
+    "rows": 361,
+    "tokenizer_json_sha256": "2ba5b3330fd84d5376fcca797cfb3b42eee6241ce23e3271e6fb2a115a8751bd",
+    "tokens": 13587
+  }
+}

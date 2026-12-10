@@ -1,0 +1,255 @@
+{
+  "commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "pass": true,
+  "failed": [],
+  "checks": [
+    {
+      "check": "pinned Mistral native tokenizer",
+      "pass": true,
+      "observed": "2ba5b3330fd84d5376fcca797cfb3b42eee6241ce23e3271e6fb2a115a8751bd"
+    },
+    {
+      "check": "unformatted",
+      "pass": true,
+      "observed": "affded267415911a5a2498a7ebffb9867668fa131e3acb05bb72ef999b9f4ca2"
+    },
+    {
+      "check": "transform",
+      "pass": true,
+      "observed": "affded267415911a5a2498a7ebffb9867668fa131e3acb05bb72ef999b9f4ca2"
+    },
+    {
+      "check": "hidden",
+      "pass": true,
+      "observed": "affded267415911a5a2498a7ebffb9867668fa131e3acb05bb72ef999b9f4ca2"
+    },
+    {
+      "check": "BPE repetitions",
+      "pass": true,
+      "observed": 2
+    },
+    {
+      "check": "BPE run 1",
+      "pass": true,
+      "observed": {
+        "encode_batch-1": 96
+      }
+    },
+    {
+      "check": "BPE run 2",
+      "pass": true,
+      "observed": {
+        "encode_batch-1": 96
+      }
+    },
+    {
+      "check": "Unigram repetitions",
+      "pass": true,
+      "observed": 2
+    },
+    {
+      "check": "Unigram run 1",
+      "pass": true,
+      "observed": {
+        "encode_batch-1": 96
+      }
+    },
+    {
+      "check": "Unigram run 2",
+      "pass": true,
+      "observed": {
+        "encode_batch-1": 96
+      }
+    },
+    {
+      "check": "wrapper_encode_plus",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "wrapper_convert_encoding",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "wrapper_set_truncation",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "native_encode_batch",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "native_encode_batch_fast",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 0,
+        "oracle_calls": 0,
+        "threads": 0
+      }
+    },
+    {
+      "check": "normalizer",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "nested_normalizer",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "pre_tokenizer",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "nested_pre_tokenizer",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 96,
+        "oracle_calls": 96,
+        "threads": 1
+      }
+    },
+    {
+      "check": "decoder",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 0,
+        "oracle_calls": 0,
+        "threads": 0
+      }
+    },
+    {
+      "check": "standard",
+      "pass": true,
+      "observed": {
+        "differences": 0,
+        "calls": 0,
+        "oracle_calls": 0,
+        "threads": 0
+      }
+    },
+    {
+      "check": "initial cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "initial warm",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "same cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "same warm",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "added_regular cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "added_regular warm",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "added_special cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "added_special warm",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "split_on cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "split_on warm",
+      "pass": true,
+      "observed": "documented stock reuse"
+    },
+    {
+      "check": "split_on_again cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "split_on_again warm",
+      "pass": true,
+      "observed": "documented stock reuse"
+    },
+    {
+      "check": "split_off_again cold",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "split_off_again warm",
+      "pass": true,
+      "observed": 0
+    },
+    {
+      "check": "token and flag edits alter the scalar oracle",
+      "pass": true,
+      "observed": [
+        "e4128ae259eec869d5e7db80c597ce89695b37e685708df4f4d25d9bcf2f526e",
+        "0d05b2201de267b9b3a70352b502ec64e34bfdd14556c72e4a86913f56373808",
+        "ebf6ddc8e13290bfd33f5864fb68740e2001d651519095349acfffb208d21d38",
+        "47bda0aacc88fe6da480a0d8ce462f1a894db3d1c820c8a6bc7c759d06eab58f"
+      ]
+    }
+  ]
+}

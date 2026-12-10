@@ -1,0 +1,2 @@
+JobID	JobName	NodeList	Partition	AllocCPUS	ReqMem	State	ExitCode	Start	End	Elapsed
+17779	halo-mistral-tokenization	dgx16	maint	32	64G	COMPLETED	0:0	2026-12-09T23:35:00	2026-12-09T23:44:00	00:09:00

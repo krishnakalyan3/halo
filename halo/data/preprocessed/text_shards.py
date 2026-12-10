@@ -53,6 +53,10 @@ class _TextShardView(Dataset):
         return super().shard(num_shards, index, contiguous=contiguous, **kwargs)
 
 
+def _overrides_methods(instance) -> bool:
+    return any(callable(getattr(type(instance), name, None)) for name in vars(instance))
+
+
 def can_batch_raw_text(dataset: Dataset, tokenizer, text_field: str) -> bool:
     """Batch plain columns and deterministic native encoders. A row transform may depend on its input batch size."""
     if (
@@ -62,9 +66,20 @@ def can_batch_raw_text(dataset: Dataset, tokenizer, text_field: str) -> bool:
         or type(tokenizer) is not TokenizersBackend
         or type(tokenizer.backend_tokenizer) is not Tokenizer
         or hasattr(tokenizer, "_switch_to_input_mode")
+        or _overrides_methods(tokenizer)
+        or _overrides_methods(tokenizer.backend_tokenizer)
     ):
         return False
-    model = tokenizer.backend_tokenizer.model
+    backend = tokenizer.backend_tokenizer
+    # A Python normalization or splitting callback may keep state across single-document calls.
+    # Native components serialize their settings, including nested sequences. Python callbacks raise Exception.
+    for component in (backend.normalizer, backend.pre_tokenizer):
+        if component is not None:
+            try:
+                component.__getstate__()
+            except Exception:
+                return False
+    model = backend.model
     # BPE dropout and Unigram sampling retain their original per-document RNG scheduling.
     return not ((isinstance(model, BPE) and model.dropout) or (isinstance(model, Unigram) and model.alpha is not None))
 

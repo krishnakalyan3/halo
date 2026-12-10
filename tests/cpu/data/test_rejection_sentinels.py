@@ -10,7 +10,7 @@ from pathlib import Path
 import pyarrow as pa
 import pytest
 from datasets import Dataset, Features, List, Value
-from tokenizers import Tokenizer
+from tokenizers import Tokenizer, normalizers, pre_tokenizers
 from tokenizers.models import BPE, Unigram, WordLevel
 from tokenizers.pre_tokenizers import WhitespaceSplit
 from transformers import TokenizersBackend
@@ -272,6 +272,35 @@ def test_sampled_text_models_keep_the_original_worker_shards(model):
     dataset = Dataset.from_dict({"body": ["x" * 20] * 16 + ["x"] * 48})
     assert byte_balanced_text_view(dataset, tokenizer, "body", True, 2) is dataset
     assert not can_batch_raw_text(dataset, tokenizer, "body")
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("kind", ["normalizer", "pre_tokenizer"])
+def test_raw_text_keeps_python_tokenizer_callbacks_on_the_scalar_path(kind, nested):
+    class Callback:
+        def normalize(self, normalized):
+            normalized.lowercase()
+
+        def pre_tokenize(self, text):
+            pass
+
+    tokenizer = _sharding_tokenizer()
+    module, component_type = (
+        (normalizers, normalizers.Normalizer)
+        if kind == "normalizer"
+        else (pre_tokenizers, pre_tokenizers.PreTokenizer)
+    )
+    callback = component_type.custom(Callback())
+    setattr(tokenizer.backend_tokenizer, kind, module.Sequence([callback]) if nested else callback)
+    assert not can_batch_raw_text(Dataset.from_dict({"text": ["a", "b"]}), tokenizer, "text")
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_raw_text_preserves_encoder_methods_overridden_on_a_tokenizer_instance(monkeypatch, native):
+    tokenizer = _sharding_tokenizer()
+    instance, name = (tokenizer.backend_tokenizer, "encode_batch") if native else (tokenizer, "_encode_plus")
+    monkeypatch.setattr(instance, name, getattr(instance, name))
+    assert not can_batch_raw_text(Dataset.from_dict({"text": ["a", "b"]}), tokenizer, "text")
 
 
 def test_raw_dataset_transform_observes_one_document_per_call():

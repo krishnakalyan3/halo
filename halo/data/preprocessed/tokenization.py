@@ -181,7 +181,12 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
 
 
 def _row_processor(
-    config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None, *, batched: bool
+    config: PreprocessingConfig,
+    tokenizer: PreTrainedTokenizer,
+    eos_token_ids: frozenset[int] | None,
+    *,
+    batched: bool,
+    arrow_batch: bool,
 ) -> Callable:
     """A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
@@ -192,6 +197,7 @@ def _row_processor(
             append_eos=config.append_eos,
             truncate=not config.pack_sequences,
             batched=batched,
+            arrow_batch=arrow_batch,
         )
     return build_chat_row_processor(
         tokenizer=tokenizer,
@@ -271,7 +277,16 @@ def tokenize_dataset(
     )
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids, batched=batched),
+        _row_processor(
+            config,
+            tokenizer,
+            eos_token_ids,
+            batched=batched,
+            # With same-named source columns, HF may preserve the source's types and column order.
+            arrow_batch=batched
+            and type(dataset) is Dataset
+            and not {"input_ids", "attention_mask"}.intersection(dataset.column_names),
+        ),
         desc=f"tokenizing {split_name}",
         num_proc=num_proc,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.

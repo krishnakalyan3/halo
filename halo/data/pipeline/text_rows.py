@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
 from tokenizers import Tokenizer
 from transformers import PreTrainedTokenizer, TokenizersBackend
 
@@ -217,12 +218,27 @@ def _raw_batch_ids(tokenizer: PreTrainedTokenizer, documents: list[str]) -> list
     return tokenizer(documents, add_special_tokens=False, truncation=False)["input_ids"]
 
 
-def _finish_text_row(ids: list[int], cap: int | None, eos_id: int | None) -> dict[str, list[int]]:
+def _finish_text_ids(ids: list[int], cap: int | None, eos_id: int | None) -> list[int]:
     if cap is not None and len(ids) > cap:
         ids = ids[:cap]
     if eos_id is not None:
         ids = ids + [eos_id]
-    return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+    return ids
+
+
+def _raw_text_table(rows: list[list[int]], valid: list[int]) -> pa.Table | None:
+    """Write the usual HF token widths and reuse the ID offsets for the binary attention mask."""
+    try:
+        tokens = pa.array(rows, type=pa.list_(pa.int32()))
+    except (OverflowError, pa.ArrowInvalid, pa.ArrowCapacityError):
+        return None  # Let the ordinary writer infer wide IDs or report its casting error.
+    mask = np.ones(len(tokens.values), dtype=np.int8)
+    if len(valid) != len(rows):
+        rejected = np.ones(len(rows), dtype=bool)
+        rejected[valid] = False
+        # Each rejection sentinel has exactly one token and one zero mask element.
+        mask[tokens.offsets.to_numpy()[:-1][rejected]] = 0
+    return pa.table({"input_ids": tokens, "attention_mask": pa.ListArray.from_arrays(tokens.offsets, pa.array(mask))})
 
 
 def build_text_row_processor(
@@ -233,11 +249,20 @@ def build_text_row_processor(
     truncate: bool = True,
     *,
     batched: bool = False,
-) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    arrow_batch: bool = False,
+) -> Callable[[dict[str, Any]], dict[str, Any] | pa.Table]:
     """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
     rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
     keeps it, ``bfd`` drops it)."""
     eos_id = tokenizer.eos_token_id if append_eos else None
+    # With no EOS, an entire batch can tokenize to empty lists. Preserve HF's null inference in that case.
+    use_arrow = (
+        arrow_batch
+        and eos_id is not None
+        and type(tokenizer) is TokenizersBackend
+        and type(tokenizer.backend_tokenizer) is Tokenizer
+        and not hasattr(tokenizer, "_switch_to_input_mode")
+    )
     # Reserve the final slot before appending EOS, including for documents at or above the cap.
     cap = max_length - int(eos_id is not None) if truncate else None
 
@@ -246,20 +271,27 @@ def build_text_row_processor(
         if not isinstance(text, str) or not text:
             return build_rejection_row()
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        return _finish_text_row(ids, cap, eos_id)
+        ids = _finish_text_ids(ids, cap, eos_id)
+        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
 
-    def process_batch(batch: dict[str, Any]) -> dict[str, Any]:
+    def process_batch(batch: dict[str, Any]) -> dict[str, Any] | pa.Table:
         texts = batch[text_field]
         positions = [i for i, text in enumerate(texts) if isinstance(text, str) and text]
         # Typed sentinels keep even an all-rejected writer batch compatible with later valid rows.
-        output = {key: [value] * len(texts) for key, value in build_rejection_row().items()}
+        rejection = build_rejection_row()
+        rows = [rejection["input_ids"]] * len(texts)
         if positions:
             documents = [texts[i] for i in positions]
             encoded = _raw_batch_ids(tokenizer, documents)
             for i, ids in zip(positions, encoded, strict=True):
-                row = _finish_text_row(ids, cap, eos_id)
-                output["input_ids"][i] = row["input_ids"]
-                output["attention_mask"][i] = row["attention_mask"]
-        return output
+                rows[i] = _finish_text_ids(ids, cap, eos_id)
+        if use_arrow:
+            table = _raw_text_table(rows, positions)
+            if table is not None:
+                return table
+        masks = [rejection["attention_mask"]] * len(texts)
+        for i in positions:
+            masks[i] = [1] * len(rows[i])
+        return {"input_ids": rows, "attention_mask": masks}
 
     return process_batch if batched else process_row

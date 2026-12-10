@@ -9,12 +9,13 @@ from pathlib import Path
 
 import pyarrow as pa
 import pytest
-from datasets import Dataset
+from datasets import Dataset, Features, List, Value
 from tokenizers import Tokenizer
 from tokenizers.models import BPE, Unigram, WordLevel
 from tokenizers.pre_tokenizers import WhitespaceSplit
 from transformers import TokenizersBackend
 
+import halo.data.pipeline.text_rows as text_rows
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
@@ -438,6 +439,78 @@ def test_raw_text_batches_hf_documents_and_preserves_boundaries(monkeypatch):
         assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
         assert 1 < len(calls) < sum(calls)
         assert sum(calls) == 4 * 26 + 1
+
+
+def test_arrow_batch_shares_offsets_and_keeps_rejections_and_wide_ids(monkeypatch):
+    backend = Tokenizer(WordLevel({"a": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]"))
+    tok = TokenizersBackend(tokenizer_object=backend, eos_token="[EOS]")
+    process = build_text_row_processor(tok, max_length=2, batched=True, arrow_batch=True)
+    table = process({"text": ["a", None, "", "a"]})
+    assert isinstance(table, pa.Table)
+    ids, masks = (column.chunk(0) for column in table.columns)
+    assert ids.to_pylist() == [[0, 1], [0], [0], [0, 1]]
+    assert masks.to_pylist() == [[1, 1], [0], [0], [1, 1]]
+    assert ids.buffers()[1].address == masks.buffers()[1].address
+    assert process({"text": [None, ""]}).to_pydict() == {"input_ids": [[0], [0]], "attention_mask": [[0], [0]]}
+
+    # A rare unsigned native ID beyond HF's usual int32 column is inferred as int64 by its writer.
+    monkeypatch.setattr(text_rows, "_raw_batch_ids", lambda tokenizer, documents: [[2**31] for _ in documents])
+    wide = Dataset.from_dict({"text": ["a", ""]}).map(process, batched=True, remove_columns=["text"])
+    assert wide.features["input_ids"] == List(Value("int64"))
+    assert wide[:] == {"input_ids": [[2**31, 1], [0]], "attention_mask": [[1, 1], [0]]}
+
+
+@pytest.mark.parametrize("fallback", ["source-types", "no-eos", "custom-tokenizer", "input-mode-hook"])
+def test_arrow_batch_preserves_ordinary_writer_inference(monkeypatch, fallback):
+    class CustomTokenizer(TokenizersBackend):
+        pass
+
+    backend = Tokenizer(WordLevel({"a": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    tokenizer_type = CustomTokenizer if fallback == "custom-tokenizer" else TokenizersBackend
+    tok = tokenizer_type(tokenizer_object=backend, eos_token="[EOS]")
+    if fallback == "input-mode-hook":
+        tok._switch_to_input_mode = lambda: None
+    source = {"text": ["", "a", " ", None]}
+    features = {"text": Value("string")}
+    if fallback == "source-types":
+        source.update(input_ids=[[9]] * 4, attention_mask=[[1]] * 4)
+        features.update(input_ids=List(Value("int64")), attention_mask=List(Value("int32")))
+    dataset = Dataset.from_dict(source, features=Features(features))
+    config = PreprocessingConfig(
+        model_name_or_path="local-test", mode="text", max_length=2, append_eos=fallback != "no-eos", num_proc=1
+    )
+
+    def unexpected_table(*args, **kwargs):
+        pytest.fail("this input needs the ordinary dataset writer")
+
+    monkeypatch.setattr(text_rows, "_raw_text_table", unexpected_table)
+    result = tokenize_dataset(dataset, tok, config)
+    expected = [[0]] if fallback == "no-eos" else [[0, 1], [1]]
+    assert result[:] == {"input_ids": expected, "attention_mask": [[1] * len(row) for row in expected]}
+    if fallback == "source-types":
+        assert result.features["input_ids"] == features["input_ids"]
+        assert result.features["attention_mask"] == features["attention_mask"]
+    if fallback == "no-eos":
+        # An entirely empty first batch infers list<null>. HF rejects a later nonempty sequence.
+        with pytest.raises(TypeError, match="cast array of type int64 to null"):
+            tokenize_dataset(Dataset.from_dict({"text": [" "] * 32 + ["a"]}), tok, config)
+
+
+def test_arrow_batch_reuses_both_worker_shards_after_a_cold_map(tmp_path):
+    backend = Tokenizer(WordLevel({"a": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]"))
+    tok = TokenizersBackend(tokenizer_object=backend, eos_token="[EOS]")
+    config = PreprocessingConfig(model_name_or_path="local-test", mode="text", num_proc=2)
+    dataset = Dataset.from_dict({"text": [""] * 40 + ["a"] * 40})
+    cold = tokenize_dataset(dataset, tok, config)
+    # Filtering selects only the valid second shard. The tokenizing map still wrote both files.
+    shards = {path: path.stat().st_mtime_ns for path in (tmp_path / "hf_datasets").glob("*_of_00002.arrow")}
+    assert len(shards) == 2
+    warm = tokenize_dataset(dataset, tok, config)
+    assert all(path.stat().st_mtime_ns == modified for path, modified in shards.items())
+    assert cold.cache_files == warm.cache_files
+    assert cold._halo_cache_key == warm._halo_cache_key and cold._fingerprint == warm._fingerprint
+    assert cold[:] == warm[:] == {"input_ids": [[0, 1]] * 40, "attention_mask": [[1, 1]] * 40}
 
 
 def test_map_and_filter_survives_all_rejected_string_writer_batch():

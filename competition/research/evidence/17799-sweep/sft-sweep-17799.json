@@ -1,0 +1,366 @@
+{
+  "pass": true,
+  "job": 17799,
+  "stock_prep_summary_sha256": "f24f65dab94aaa922e9f9e9feb5c7f0e54dd1661271c92adac5320228b95078a",
+  "lengths": [
+    {
+      "sequence": 1024,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "40ef0c073103d4fb84e9df905788d71eea240c6ec4551340c3f64c5d48c67385"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "5627406ee8822158d94a164f321795bb5a7aa25c0d4d1dfa90bd578bad1807cc"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "deaba30a59be2ec43b99d2783a2772412573e79d527ff35221ce2ae7fb038ffb"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "50ee6bcb1643b37f965b4e624c31185704ef74152d65c64e1d798c77e3b9079b"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "8f9e3e05860b0e033445be8e6c7018af063d720d7ea59a64957d343b70800eca"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "2eb7842d0e1960ac44fe7666ae4da8e87859d0d178b0ec3ac6c2b84547011c9e"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "4132b69c0c4f715ffa8ef5332d5441831ca8fd21cde178a63b9649798edd5333"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 800,
+          "sha256": "f4cd7fa1a66eae02cc0e911230616287134f394b29476924f5cd71c2b20f6a91"
+        }
+      ],
+      "canonical_rows": 6400,
+      "attended_ids": 6553600,
+      "nonignored_labels": 4770689,
+      "canonical_sha256": "56e488d12b7a8d4cb114d98c79ddb48e92def94b21d4796a929fbff80f45694b",
+      "ordered_index_id_mask_label_sha256": "191abca0b6341fb9e817b5b37655c0807a364eb5469c7f711cbf53a75b58c1b0",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    },
+    {
+      "sequence": 2048,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "e7addb6d837acbd2f065f9ffe0c6d94be3f83da9b0ec4659015c22559ca70e45"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "4f1041cf7a4ea191e5550ab412118dc8877021cc0ddd295cbab17a1c0c62aa03"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "cdd56a48544e049631bbf1a2baf8a22f6f3c2b15d83da90b4f43f1318971ea9e"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "1f18aaf9470895242d750245ee550fc11d5075b6ad2d41f8f4519322cd1d14fb"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "8864b9e9ab0ad80ee8dce416dc67484c4bc136b2cc7abc7de0b6ea402151f71e"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "5c0d6138071203ea5bbd1c4b5915e8b774c4185ee4e0f35893a574056c61e48e"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "20181a233c2dcdd19c3e861ca34a7c6c19c514534948584cd3531d8beacf96da"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 600,
+          "sha256": "e3b7a3f9fc6679904e844d5dea2d85f129504ae13e7ca8b60d9b3bd5c47a23b9"
+        }
+      ],
+      "canonical_rows": 4800,
+      "attended_ids": 9830400,
+      "nonignored_labels": 7313191,
+      "canonical_sha256": "5912fc895a2b7a6600a8693122e68e452ad5347b1b7807a1dc9a7d2f408233d6",
+      "ordered_index_id_mask_label_sha256": "bddc0f980c709b6631e4ab41b6301af60b868ae2b2abae6750cc5dceb0f097d7",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    },
+    {
+      "sequence": 4096,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "effee1e57de8adbdcd55b3c09cdc774ee1b262a973c5629d1e99a1f3bb1ea31e"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "dc51b22a9584a57a8b5daf815ad7bbe82a39adfe3751ff71d8c13f8339a48152"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "55b0ff4cba3209e956f3e83154f2bb3fba498b90d6852d86a78f1ecb8637db18"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "ff3ea1e7fa1a2e6751e79d6f2ba284206dcb1f7334c953d029c24e3c69053ba5"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "d0ff1be02ced2efd72924ead7b7947470e2556909084f790f1882b2ded13177a"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "a2d202436c9b9d53d01affbe837cf7146b33ddd88005ebeef1e40dcb8b846c84"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "09a0c7308b7b70e7bdefb2343801ed0006fcd774157fd9b661aeee2d20113341"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 300,
+          "sha256": "3c80c3564e6ee29a154b8ac68e7e9f2c27ecc21d1a3a35f407915b8a57efff0e"
+        }
+      ],
+      "canonical_rows": 2400,
+      "attended_ids": 9830400,
+      "nonignored_labels": 7474480,
+      "canonical_sha256": "f6f9e82cf167d83e3e4e1fd99163299fc24ed999b8b4064202eae3db2e65d58c",
+      "ordered_index_id_mask_label_sha256": "8df9889d1ed0f045519340c81064cf8ea8c02f87556bd6daf788ad2d60d9585c",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    },
+    {
+      "sequence": 8192,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "c1f0b8c29ce883ae3da32c681643713477fc93f43ed16d62698f73c49a230608"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "9fbf83544f36fe57d1463e719ca44a5359ac9563aba3492e0ae8d9f82c7be761"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "3b07044611422c6046054bd5c6a6fa77fc3e96b297bacf5eb4d15adcafc75b12"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "a9cd51607706eda17d89c18a595db55258972c7d1653dff7d27b29dcf943cc95"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "212b5a25e464c225c4ab5ed046fc1f7566714c8b50accb274013c5abef979676"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "c64e34f4691e5c645b8fe36d38dea1f716bb1acff50e09d0172a4acd6b99dd48"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "7536c9d70679453fe7e39c54d23d07a0e4292b3017f7dc9f88ccd1a8c11dd696"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 150,
+          "sha256": "95a0a5373e3af4cd21f7a84e6c82b518f021a04206722ff21e51f3a5e3460760"
+        }
+      ],
+      "canonical_rows": 1200,
+      "attended_ids": 9830400,
+      "nonignored_labels": 7564779,
+      "canonical_sha256": "941de58dd4c11b4e3055c50bc1ee9107d0568ec160f548086fa6414b9f0da76b",
+      "ordered_index_id_mask_label_sha256": "3d280aafae45314a4ee1dd6e78d60105b6c7c0fbedbe16dde6ee1773735382e7",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    },
+    {
+      "sequence": 16384,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "3ce8366b3a2322f4cd12a3ed839baaa0186da349c35b9187f872b8c2ec319ad7"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "67c90d50934debd9a02c18398dcc1866abc47b6b3ef6aa8459925ea9471dda27"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "41c53bcc04d5d83db9f8e7109ac973728e65642a15971cf2865ea8aa087b9f86"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "d007b018f2f38864bda8366b1f9fd910bc44dd7956e96eacae27a0343971016e"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "7abba5d565ae5b7874cfeeb8ba9e00db2d492de2d559fd1cfc19e196ba05779e"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "5732283eb945007e9da7bfc220733ecc73d08f2d0dd02d9c22c8747f81e633a4"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "997ca297ed9850f5f9ddbc7c3c7db0d5e313cb4a9f77e15a6599b2fda32de5de"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 75,
+          "sha256": "92fe5e5406b52a627320fd658c60cd59f7096e8d57a2f00fd964e14f17b7017c"
+        }
+      ],
+      "canonical_rows": 600,
+      "attended_ids": 9830400,
+      "nonignored_labels": 7604213,
+      "canonical_sha256": "b7028c35f84a29d13f6fc2de01e395952b2cce259edfd174cdd0864bedb582fc",
+      "ordered_index_id_mask_label_sha256": "33c7cc88e0c734242e087a3219d576af2280c9827d080ff532e841cc0047b26d",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    },
+    {
+      "sequence": 32768,
+      "actual_rank_files": [
+        {
+          "rank": 0,
+          "name": "halo/train/shard_0000/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "dd7b740d33851ee9cfadd6ef51a8c01b1d491737c1889d808b50082d7a02f123"
+        },
+        {
+          "rank": 1,
+          "name": "halo/train/shard_0001/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "80620c83fe4461e0f7eeece10cd43d05379d19281707e4d1a86376ecd1b4b3a6"
+        },
+        {
+          "rank": 2,
+          "name": "halo/train/shard_0002/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "807b5a593a423904e9d79513e3e145a06c80134ececc0e37f697ffb2e92199f0"
+        },
+        {
+          "rank": 3,
+          "name": "halo/train/shard_0003/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "a15b4347b54561e2580b6fca9c0b051c8178b2d6c94308a35c03803ece525387"
+        },
+        {
+          "rank": 4,
+          "name": "halo/train/shard_0004/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "c46cb40c4755511a0cce68aba8c79010d3f395a873340df67a887d920332d70d"
+        },
+        {
+          "rank": 5,
+          "name": "halo/train/shard_0005/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "dda8a21225061c512a94876fb1b63616fed67b5266bb6a94f569141977652493"
+        },
+        {
+          "rank": 6,
+          "name": "halo/train/shard_0006/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "95cdb4c70dfc57e9e99e3fa4ef6e6c04caa223c79aa4e8e0b72989db0711847a"
+        },
+        {
+          "rank": 7,
+          "name": "halo/train/shard_0007/data-00000-of-00001.arrow",
+          "rows": 25,
+          "sha256": "4cf487b3bd1b85a8c6422e79d156be6052899570eb7851e560811ba3c2f1243e"
+        }
+      ],
+      "canonical_rows": 200,
+      "attended_ids": 6553600,
+      "nonignored_labels": 5085357,
+      "canonical_sha256": "0bb20e013b2cfa7290c95bdf6c23dc1580e50e8fe228b52f43e58d0573521809",
+      "ordered_index_id_mask_label_sha256": "1d598bf02a12594f20f4bdce7655a73a020bc1becc6e96e1fff91d706eb15134",
+      "feature_metadata_sha256": "be5a8bf739b9654575234b0d96671340cd0147842a6893d8a23efc05acdfae58"
+    }
+  ],
+  "physical_files": 48,
+  "examples": 15600,
+  "token_positions": 52428800,
+  "training_steps": 0,
+  "scope": "Each physical training example was read at its original assigned rank, then compared to the published canonical ID and label vectors including completion-only ignore markers, all attention masks and genuine Arrow field types. Data preparation only."
+}

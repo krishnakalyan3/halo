@@ -1,0 +1,37 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/paper-head-shapes/PRECISION.md": "68134008b8b4ac087bab2f50c597736c47f2856d5685f9ff40ab1b6ee9d4150a"
+  },
+  "id": "paper-cce-forward-precision",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T10:02:32.302357+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "3de376c106a1916bc5e1b619f9c77c87a461ee1c",
+  "change": "Test whether the released fused classifier head preserves original single-target log probabilities",
+  "hypothesis": "The public source rounds the accumulated BF16-input projections before fp32 normalization; a finite exact counterexample rules out direct substitution",
+  "scope": "Paper source arithmetic comparison, ordinary CPU head against the released CCE accumulator cast on two BF16 dot products",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T10:07:00.268785+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "actual_halo_log_probability": -0.6814970970153809,
+    "log_probability_with_published_cast": -0.6776442527770996,
+    "absolute_difference": 0.00385284423828125
+  },
+  "evidence": [
+    "profiling/paper-head-shapes/PRECISION.md",
+    "profiling/paper-head-shapes/precision_probe.py",
+    "profiling/paper-head-shapes/precision-probe.json",
+    "profiling/paper-head-shapes/independent/precision.json",
+    "profiling/paper-head-shapes/README.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent exact-rational round-to-even and double-analytic softmax reproduce the finite discrepancy; the untouched published CCE source archive commits to the BF16 cast before refloating the logits. This precludes direct equivalence for this original-Halo configuration."
+  }
+}

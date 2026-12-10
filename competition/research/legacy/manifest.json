@@ -1,0 +1,28 @@
+{
+  "source": "b2d413b4f961",
+  "workspace_path": "compete/halo-opt-mistral-tokenization/competition/profiling/trial-history.sqlite",
+  "sqlite_sha256": "e5787a02a52a61aed9f9153f1e4598b6ed0101ac9de9ae70cbd9455d81575504",
+  "xz_sha256": "54b94117da64121a56cfd8d52259223db00234f1afa258fcd5aac647bc8e2278",
+  "physical_rows_by_table": {
+    "allocator_launches": 8,
+    "allocator_phase_samples": 9,
+    "component_trials": 3286,
+    "current_checkpoint": 1,
+    "job_coverage": 113,
+    "local_map_trials": 127,
+    "memory_phases": 126,
+    "native_builds": 6,
+    "native_component_builds": 20,
+    "native_component_encoding": 40,
+    "native_component_memory": 40,
+    "native_worker_memory_peaks": 17,
+    "native_worker_phases": 13,
+    "native_worker_setup": 6,
+    "other_slurm_launches": 99,
+    "paired_launches": 440,
+    "slurm_runs": 113,
+    "worker_intervals": 144,
+    "worker_start_ceilings": 9
+  },
+  "integrity_check": "ok"
+}

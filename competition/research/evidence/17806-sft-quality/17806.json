@@ -1,0 +1,83 @@
+{
+  "pass": true,
+  "job": 17806,
+  "source": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "image": "sha256:88667eba8701a234a6bf2693159c26e687841e4d905132c2875c8c024739e6e9",
+  "actual_gpu_uuids": [
+    "25420cd4-e9c9-82ea-a733-2f1f3615c17a",
+    "bc9f6238-f50e-28d8-6681-379316b39592",
+    "abf96dbc-dd94-7115-1b03-8a5d9caee950",
+    "bdedfef4-3cf6-9972-3285-71587d9bc61d",
+    "379076d4-7abe-9dff-6a73-7f8ed1fa528b",
+    "a6869c7f-ae97-694c-3e87-10fa996da570",
+    "7e6bf398-c867-7120-7898-68aa55d3ae1b",
+    "e844c93a-5254-8b4c-f7ef-6fac3a04f1f0"
+  ],
+  "kit_hashes_validated": 74,
+  "observer_sha256": {
+    "ep8_preflight.py": "0d195825f1a717ff8fc0a762d12f65fa282281f08b5bd5c2d8df01983a2ca9bc",
+    "quality.py": "f53faf9f2c86b52c23ae40533d770944b5409d9b41f54d5607418b029e98b350",
+    "run.py": "36393c7ebcbd8e758c340eb67322403ab8ffebba04fc0243361e4f139bc0e83e",
+    "run.sbatch": "eb74d0d87d9a8848caa13bd6d85ea4b3d77f866683a881873987e2c8103cb38f",
+    "independent-expected.json": "4d2c5fe4a24678c030c495ffec635abc04a9da4c99f77d769a4b83bbd41e7c1e"
+  },
+  "recording_sha256": "390cd1aea3f9c3bb446b94a2392f55bfbb4ba6383dfb0313f6dcffd70066f9dc",
+  "physical_oracle_sha256": "4d2c5fe4a24678c030c495ffec635abc04a9da4c99f77d769a4b83bbd41e7c1e",
+  "yaml_sha256": "03fd7b3b86b56ae981f140896d1d3f769d8605cd7c2f3c0562b91a2acaa94888",
+  "only_floor_configuration_change": {
+    "max_steps": [
+      25,
+      200
+    ]
+  },
+  "rank_steps": 1600,
+  "required_optimizer_events_observed": 1600,
+  "stepped_parameter_histogram": {
+    "543": 1600
+  },
+  "all_200_data_layout_and_canonical_lookups_per_rank_match": true,
+  "labels": {
+    "rows_checked": 1600,
+    "rows_missing": 0,
+    "label_mismatches": 0,
+    "first_label_mismatches": [],
+    "result": "exact match"
+  },
+  "token_positions": 1638400,
+  "quality": {
+    "steps": 200,
+    "first_loss": 1.063822865486145,
+    "last_loss": 0.8159367442131042,
+    "mean_loss": 0.9431697368621826,
+    "loss_means_by_25_steps": [
+      0.978593020439148,
+      0.9447958493232727,
+      0.9717573022842407,
+      0.9322138357162476,
+      0.9421723389625549,
+      0.925116035938263,
+      0.943917920589447,
+      0.9067915916442871
+    ],
+    "finite_gradient_norm_range": [
+      1.9604017734527588,
+      19.866548538208008
+    ]
+  },
+  "first25_loss_differences_vs_previous_stock": {
+    "17793": {
+      "sha256": "61aa00f2826f10a32c0c93c2c9af8532aa9210b7db476ad3684795a5453fe0a6",
+      "peak_absolute": 0.006353914737701416,
+      "mean_signed": 0.0001677703857421875,
+      "first_point": 0.0
+    },
+    "17795": {
+      "sha256": "12f616a3bae820f95bbc4c32ada9889c3af0fff78496df6e6e11a4c32952f443",
+      "peak_absolute": 0.010642766952514648,
+      "mean_signed": 0.0029517579078674316,
+      "first_point": 0.0
+    }
+  },
+  "receipt_clock_s_steps_6_200": 180.84503032267094,
+  "scope": "Single stock source 200-step quality baseline, sequence length 1024 and per-rank batch one. Judging a change needs paired training on that change."
+}

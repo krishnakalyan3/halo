@@ -1,0 +1,50 @@
+{
+  "pass": true,
+  "stock_commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "gpu_job": 17794,
+  "batch_recording_sha256": "0def329162dd3f13a4a5f122c2880c98baa6563b77948bded9eecf9fd176cef5",
+  "ordered_calls_sha256": "233525762cc9e9b00e6bdb1d6f23520a158d23b6578d2b593af3445d13a403e9",
+  "census_sha256": "226451c6d350c6a3c014bc78109170f968b4b4a0c0cdfde963763cab600516c3",
+  "sources_sha256": {
+    "halo/trainers/grpo/logprob_scoring.py": "7ace891695ed3ddf96801241495f898b3fe0a2f3a7e54e3df47543f392a1b028",
+    "halo/trainers/grpo/offline/trainer.py": "9c17c1b97fa548362c0c41fce77138fc654b22df054dd83966ea1e7d85f2d940",
+    "halo/trainers/head_projection.py": "daa53eb91468b238e5884cedaf86e03dd742cea7c02c921582d2e50abcf81794",
+    "halo/kernels/head_logprobs.py": "ae15b347af14b8ff2a5428e8518a6827532c6b97e4bf7d0fd7925ccd18ec7187"
+  },
+  "shards_verified": 64,
+  "authenticated_rank_batches": 800,
+  "metrics": {
+    "all_steps": {
+      "rank_calls": 800,
+      "completion_positions": 2348431,
+      "sequence_tiles": 833,
+      "tile_mean": 2819.2448979591836,
+      "tile_median": 2872,
+      "sorted_middle_two": [
+        2872
+      ],
+      "full_4096_tiles": 33,
+      "tiles_128": 0,
+      "tiles_512": 0,
+      "individual_docs_128": 16,
+      "individual_docs_512": 7
+    },
+    "scored_steps_6_100": {
+      "rank_calls": 760,
+      "completion_positions": 2224258,
+      "sequence_tiles": 790,
+      "tile_mean": 2815.5164556962027,
+      "tile_median": 2867.5,
+      "sorted_middle_two": [
+        2867,
+        2868
+      ],
+      "full_4096_tiles": 30,
+      "tiles_128": 0,
+      "tiles_512": 0,
+      "individual_docs_128": 16,
+      "individual_docs_512": 6
+    }
+  },
+  "scope": "The observed batches and FA4 source imply one flattened head call per rank and train step, with 4096-row sequence and 16384-column vocabulary tiles. This reconstruction does not time or trace GPU head calls."
+}

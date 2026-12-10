@@ -8,23 +8,51 @@
   "change": "Prepare or verify canonical SFT inputs at every released sequence length.",
   "hypothesis": "The original kit can provide all six pinned sequence datasets for the full SFT point sweep with complete file SHA and row-count verification.",
   "scope": "baseline-preparation",
-  "outcome": "in-progress",
+  "outcome": "verified-baseline",
   "history": [
     {
       "utc": "2026-12-10T08:54:04.178930+00:00",
       "decision": "allocation-registered",
       "job": "17799",
       "scope": "Six data preparations, no training steps or performance score."
+    },
+    {
+      "utc": "2026-12-10T09:59:59.484058+00:00",
+      "decision": "verified-baseline"
     }
   ],
-  "metrics": {},
+  "metrics": {
+    "sequence_lengths": [
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768
+    ],
+    "canonical_rows_by_sequence": {
+      "1024": 6400,
+      "2048": 4800,
+      "4096": 2400,
+      "8192": 1200,
+      "16384": 600,
+      "32768": 200
+    },
+    "physical_shards": 48,
+    "checked_examples": 15600,
+    "verified_token_positions": 52428800,
+    "training_steps": 0
+  },
   "evidence": [
     "profiling/cutedsl-b300/sft/schedules/17799.json",
-    "profiling/cutedsl-b300/sft/sweep_readback.py"
+    "profiling/cutedsl-b300/sft/sweep_readback.py",
+    "profiling/cutedsl-b300/sft/results/17799/canonical-sweep.json",
+    "profiling/cutedsl-b300/sft/results/17799/allocation.txt",
+    "profiling/cutedsl-b300/independent/sft-sweep-17799.json"
   ],
   "verification": {
-    "state": "pending",
-    "comment": "Awaiting an independent review."
+    "state": "passed",
+    "comment": "Complete physical replay of all 48 rank-local Arrow files matched all 15,600 canonical examples, IDs, training labels, masks and 52,428,800 token positions over all six preparation lengths. 1024 reproduced the 17787 digest. No SFT training step was executed by job 17799."
   },
   "job": "17799"
 }

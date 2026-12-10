@@ -8,27 +8,54 @@
   "change": "Keep the original additive matmul API call, specifying beta=0 only on the new first-write branch.",
   "hypothesis": "Preserving normal additive callers fixes the two observed compatibility failures while retaining the profile-guided memory optimization.",
   "scope": "component",
-  "outcome": "in-progress",
+  "outcome": "rejected",
   "history": [
     {
       "utc": "2026-12-10T09:17:50.556338+00:00",
       "decision": "allocation-registered",
       "job": "17805",
       "evidence": "profiling/profile-head-first-write/compatible/gpu/schedules/17805.json"
+    },
+    {
+      "utc": "2026-12-10T10:00:55.335583+00:00",
+      "decision": "rejected"
     }
   ],
-  "metrics": {},
+  "metrics": {
+    "wall_median_speedups": {
+      "128": 0.981526072948967,
+      "512": 0.939351773435393
+    },
+    "wall_wins": {
+      "128": 1,
+      "512": 0
+    },
+    "cuda_median_speedups": {
+      "128": 0.9737972042137643,
+      "512": 0.9372471319093022
+    },
+    "warm_operations": 36,
+    "tile_controls_rows": [
+      0,
+      4097
+    ]
+  },
   "evidence": [
     "profiling/profile-head-first-write/compatible/README.md",
     "profiling/profile-head-first-write/compatible/tested-source.patch",
     "profiling/profile-head-first-write/compatible/gpu/schedules/17805.json",
     "profiling/profile-head-first-write/compatible/gpu/source.json",
     "profiling/profile-head-first-write/compatible/cpu-check.json",
-    "profiling/profile-head-first-write/compatible/cpu-suite.log"
+    "profiling/profile-head-first-write/compatible/cpu-suite.log",
+    "profiling/profile-head-first-write/compatible/gpu/results/17805/events.jsonl",
+    "profiling/profile-head-first-write/compatible/gpu/results/17805/summary.json",
+    "profiling/profile-head-first-write/compatible/gpu/results/17805/base-tile-controls.json",
+    "profiling/profile-head-first-write/compatible/gpu/results/17805/head-tile-controls.json",
+    "profiling/profile-head-first-write/compatible/gpu/independent/17805.json"
   ],
   "verification": {
-    "state": "pending",
-    "comment": "Awaiting an independent review."
+    "state": "passed",
+    "comment": "Independent B300 replay matched full-weight and hidden gradients and all logits, including the zero-row and multi-tile cases. Both real-weight shapes missed the paired-duration and win-count gate."
   },
   "job": "17805"
 }

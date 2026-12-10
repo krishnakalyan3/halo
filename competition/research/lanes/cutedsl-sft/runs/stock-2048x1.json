@@ -1,0 +1,40 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/cutedsl-b300/sft/length-floors/2048.md": "bcf7af1a9b78bce6bebf6c4afcb2f76655bfcb53769174cfd00c4840066e1369",
+    "profiling/cutedsl-b300/sft/length-floors/preflight.json": "2e91eacea011ac5881cbae9f79f132df6dcf5b82eb6529d369b8744b0a8d23e8",
+    "profiling/cutedsl-b300/sft/stock.sbatch": "5ab78d10dd14c2d8abf3722f59f109fc0fcfe36776fead8c2c95719a5bebd2ef",
+    "profiling/cutedsl-b300/ep8.sh": "cab6f6ed5f18d0961982970a010fb0764169f4e0d0b24e08bafd52cb04f29fe6"
+  },
+  "id": "stock-2048x1",
+  "lane": "cutedsl-sft",
+  "registered_utc": "2026-12-10T09:59:04.618974+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Measure the next stock SFT point at 2048 tokens per sequence and batch one on eight B300 GPUs.",
+  "hypothesis": "The verified 2048-token canonical input permits a second measured point of the official stock sweep.",
+  "scope": "official-single-point",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T09:59:04.792426+00:00",
+      "job": 17812,
+      "event": "Second fixed-length stock SFT run scheduled",
+      "schedule_receipt": "profiling/cutedsl-b300/sft/length-floors/17812-registration.json"
+    }
+  ],
+  "metrics": {
+    "slurm_job": 17812
+  },
+  "evidence": [
+    "profiling/cutedsl-b300/sft/length-floors/2048.md",
+    "profiling/cutedsl-b300/sft/length-floors/preflight.json",
+    "profiling/cutedsl-b300/sft/stock.sbatch",
+    "profiling/cutedsl-b300/ep8.sh",
+    "profiling/cutedsl-b300/sft/length-floors/17812-registration.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

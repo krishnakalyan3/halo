@@ -1,0 +1,214 @@
+{
+  "scope": "one-B300 ordinary full checkpoint output head fwd/bwd, including both gradients; seeded hidden states",
+  "sources": {
+    "base": {
+      "sha": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+      "halo_git_tree": "01a901b1a07c93bfc959258f90b1d0ec047a8070",
+      "file_sha256": "ae15b347af14b8ff2a5428e8518a6827532c6b97e4bf7d0fd7925ccd18ec7187",
+      "file_digests": {
+        "halo/kernels/fp32_matmul.py": "cc3b89bdf4d95e9a34696eb4f7315712169272015f8a2dc0d9728c20ec3795d2",
+        "halo/kernels/head_logprobs.py": "ae15b347af14b8ff2a5428e8518a6827532c6b97e4bf7d0fd7925ccd18ec7187"
+      }
+    },
+    "head": {
+      "sha": "0575e91bf58d404baa56bac31755b3cf63990f0d",
+      "halo_git_tree": "eaff68fd1205c539391c4da34ec89a1c93db8f7e",
+      "file_sha256": "80d0b6ef54c2cfb9e68f9e0e5b0e3285f00abda2f59c677ec482efd9a81e6eac",
+      "file_digests": {
+        "halo/kernels/fp32_matmul.py": "c25e7007b7b406504915e79a1b8f509b7ec67a09b5e3e04b0421e52147e2c038",
+        "halo/kernels/head_logprobs.py": "80d0b6ef54c2cfb9e68f9e0e5b0e3285f00abda2f59c677ec482efd9a81e6eac"
+      }
+    }
+  },
+  "shapes": {
+    "128": {
+      "pairs": [
+        {
+          "ordinal": 1,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 1.003460024722665,
+          "cuda_interval_ms": 1.0230409875151631
+        },
+        {
+          "ordinal": 2,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9889460500540325,
+          "cuda_interval_ms": 0.9737972042137643
+        },
+        {
+          "ordinal": 3,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9778113942391058,
+          "cuda_interval_ms": 0.9921958614438274
+        },
+        {
+          "ordinal": 4,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9711818477382621,
+          "cuda_interval_ms": 0.9546631619117069
+        },
+        {
+          "ordinal": 5,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9830718497554404,
+          "cuda_interval_ms": 0.9984678454474338
+        },
+        {
+          "ordinal": 6,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9738076165682054,
+          "cuda_interval_ms": 0.9570194516353154
+        },
+        {
+          "ordinal": 7,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9111834384884626,
+          "cuda_interval_ms": 0.9248630131804124
+        },
+        {
+          "ordinal": 8,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9846414611677442,
+          "cuda_interval_ms": 0.9682002324781526
+        },
+        {
+          "ordinal": 9,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.981526072948967,
+          "cuda_interval_ms": 0.9993133337896698
+        }
+      ],
+      "wall_ms": {
+        "median_paired_base_over_head": 0.981526072948967,
+        "base_slower_count": 1
+      },
+      "cuda_interval_ms": {
+        "median_paired_base_over_head": 0.9737972042137643,
+        "base_slower_count": 1
+      },
+      "passes_primary_gate": false
+    },
+    "512": {
+      "pairs": [
+        {
+          "ordinal": 1,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9592482587481083,
+          "cuda_interval_ms": 0.9372471319093022
+        },
+        {
+          "ordinal": 2,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9554570790708767,
+          "cuda_interval_ms": 0.9809890404657192
+        },
+        {
+          "ordinal": 3,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9342492936739597,
+          "cuda_interval_ms": 0.9118770266806626
+        },
+        {
+          "ordinal": 4,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9000252754310774,
+          "cuda_interval_ms": 0.9238869320681442
+        },
+        {
+          "ordinal": 5,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9265174638885625,
+          "cuda_interval_ms": 0.9044738742589205
+        },
+        {
+          "ordinal": 6,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.939351773435393,
+          "cuda_interval_ms": 0.9645404004653835
+        },
+        {
+          "ordinal": 7,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9612709774821774,
+          "cuda_interval_ms": 0.938826956551752
+        },
+        {
+          "ordinal": 8,
+          "order": [
+            "base",
+            "head"
+          ],
+          "wall_ms": 0.9520798387091267,
+          "cuda_interval_ms": 0.9783446095103335
+        },
+        {
+          "ordinal": 9,
+          "order": [
+            "head",
+            "base"
+          ],
+          "wall_ms": 0.9345952638499924,
+          "cuda_interval_ms": 0.9092527012055092
+        }
+      ],
+      "wall_ms": {
+        "median_paired_base_over_head": 0.939351773435393,
+        "base_slower_count": 0
+      },
+      "cuda_interval_ms": {
+        "median_paired_base_over_head": 0.9372471319093022,
+        "base_slower_count": 0
+      },
+      "passes_primary_gate": false
+    }
+  },
+  "both_shapes_pass": false
+}

@@ -1,0 +1,41 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/training-dataloader/arrow-numpy/PROTOCOL.md": "813608c90696be1265660089c215f1428f6a14f00b66f51213962b43a72f4a82",
+    "profiling/training-dataloader/arrow-numpy/arm.py": "e31bec392ee2900f26939154fee3ee8aec91526e27fab496c02d927c00efbe22",
+    "profiling/training-dataloader/arrow-numpy/campaign.sh": "111308723fb7b078328d4c92c41abcf19d6f752f763c858a11a12c3b92ade61d",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py": "94b8bce47492a9b62305e021f8e5906497cad6c5397badec5fc84de8d3352d7f"
+  },
+  "id": "numpy-row-format",
+  "lane": "training-dataloader",
+  "registered_utc": "2026-12-10T10:04:45.551170+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Compare native Arrow/NumPy row formatting with default Python lists before the ordinary SFT collator.",
+  "hypothesis": "Avoiding intermediate Python integer lists may reduce the cost of fetching and collating longer sequences.",
+  "scope": "host-dataloader",
+  "outcome": "failed",
+  "history": [
+    {
+      "utc": "2026-12-10T10:06:25.568358+00:00",
+      "decision": "failed"
+    }
+  ],
+  "metrics": {
+    "timed_paired_arms": 0,
+    "compatibility_processes": 2
+  },
+  "evidence": [
+    "profiling/training-dataloader/arrow-numpy/PROTOCOL.md",
+    "profiling/training-dataloader/arrow-numpy/arm.py",
+    "profiling/training-dataloader/arrow-numpy/campaign.sh",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py",
+    "profiling/training-dataloader/arrow-numpy/pilots/original.json",
+    "profiling/training-dataloader/arrow-numpy/pilots/numpy.json",
+    "profiling/training-dataloader/arrow-numpy/pilots/git-files.json"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "The inherited source export had the public stock text_rows.py although the registration declared a1cd. Both ordinary SFT loader and collator files were identical at the two commits. The two compatible untimed pilot outputs are retained. No comparative timing was accepted."
+  }
+}

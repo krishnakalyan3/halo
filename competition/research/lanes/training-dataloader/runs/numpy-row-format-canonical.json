@@ -1,0 +1,43 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/training-dataloader/arrow-numpy-canonical/PROTOCOL.md": "7172c51c0e625f02d11319d07ca72c0c7a317b6fff100fd3c44009112045a5bf",
+    "profiling/training-dataloader/arrow-numpy-canonical/source-receipt.json": "e9b11be14b94378a3eb5b21991e8b2e1c029edd888bb8c7e92a6dc3da8aa357d",
+    "profiling/training-dataloader/arrow-numpy-canonical/arm.py": "827d830d97bb4e92a330aca4611798b811833ec31326f1ca9bd1283cf6f46da0",
+    "profiling/training-dataloader/arrow-numpy-canonical/campaign.sh": "09b7b972c677d7338a84d16f8eeef44abe533144f003520fb15cedb9b61cc262",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py": "94b8bce47492a9b62305e021f8e5906497cad6c5397badec5fc84de8d3352d7f"
+  },
+  "id": "numpy-row-format-canonical",
+  "lane": "training-dataloader",
+  "registered_utc": "2026-12-10T10:06:27.130862+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Use native NumPy formatting only on ordinary unformatted rank-local Arrow shards with the complete expected schema, at two SFT lengths.",
+  "hypothesis": "A typed formatter could avoid building an intermediate Python list of integer tokens and reduce the full 25-batch host cost.",
+  "scope": "host-dataloader",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T10:08:10.404204+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "timed_paired_arms": 0,
+    "pilot_matching_batches": 2
+  },
+  "evidence": [
+    "profiling/training-dataloader/arrow-numpy-canonical/PROTOCOL.md",
+    "profiling/training-dataloader/arrow-numpy-canonical/source-receipt.json",
+    "profiling/training-dataloader/arrow-numpy-canonical/arm.py",
+    "profiling/training-dataloader/arrow-numpy-canonical/campaign.sh",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py",
+    "profiling/training-dataloader/arrow-numpy-canonical/pilots/original.json",
+    "profiling/training-dataloader/arrow-numpy-canonical/pilots/numpy.json",
+    "profiling/training-dataloader/arrow-numpy-canonical/independent/guard.json"
+  ],
+  "verification": {
+    "state": "failed",
+    "comment": "Both authentic batches match. The independent public Dataset with nested struct labels raises AttributeError while testing eligibility, so this general dispatch is rejected before comparative measurements."
+  }
+}

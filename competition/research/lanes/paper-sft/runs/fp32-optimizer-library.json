@@ -1,0 +1,24 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/paper-fp32-adamw/PROTOCOL.md": "d803aacdf1bb325572fc3339428f69b2e69cb19545dc7e1d1c259059832da16b"
+  },
+  "id": "fp32-optimizer-library",
+  "lane": "paper-sft",
+  "registered_utc": "2026-12-10T10:10:00.166195+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "library-source-audit",
+  "change": "Evaluate fused FP32 master and moment updates in the immutable image against the ordinary Halo FP32 path",
+  "hypothesis": "A supported complete fused optimizer could remove full-tensor traversals if the real state, update order, clipping, and skip semantics agree",
+  "scope": "Paper-guided SFT FP32 optimizer source, 17795 trace and CPU semantics; genuine full eight-GPU training comparison requires compatible production source",
+  "outcome": "in-progress",
+  "history": [],
+  "metrics": {},
+  "evidence": [
+    "profiling/paper-fp32-adamw/PROTOCOL.md"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

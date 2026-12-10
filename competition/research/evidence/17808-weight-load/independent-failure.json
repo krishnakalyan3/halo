@@ -1,0 +1,39 @@
+{
+  "failed_as_observed": true,
+  "job": 17808,
+  "scheduler": "17808|FAILED|1:0",
+  "observer_sha256": "65be4db21ef71bd1ae55f1e612ebdd7d0267751f3cde370b40e13b2306955afe",
+  "runner_sha256": "0b75cfb37054f3e32f3a04d55e538c9ac3319da74bf7d547966cb0adbcf10879",
+  "source_commit": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "real_stacktrace_observe_lines_by_rank": {
+    "0": 380,
+    "4": 380,
+    "2": 380,
+    "6": 380,
+    "1": 380,
+    "3": 380,
+    "7": 380,
+    "5": 380
+  },
+  "all_ready_barrier_line": 354,
+  "all_8_passed_ready_barrier_before_failing": true,
+  "deep_ep_error_ranks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "post_load_failure": "The kernel's required dispatch size exceeded num_buffer_bytes; no actual activation dtype value was recorded in the failed process.",
+  "failure_evidence_sha256": "926a9938f299dd129d034938ae565b171c14f1e2d75f43e01c3e7d1c181d2e5b",
+  "real_stock_training_log_sha256": "433e6f7f7dcd35f1a696940395b0c474e8992f699ec9988a6003dac5242dde25",
+  "compared_setup": "Real 17793 SFT applied FSDP2 DP8 with BF16 unsharded compute parameters. 17808's loader hook called eval/forward before returning the loaded model to that normal path.",
+  "rank_timing_receipts": 0,
+  "all_ranks_ready_s": null,
+  "first_use": null,
+  "speedup": null,
+  "official_score": null
+}

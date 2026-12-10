@@ -10,30 +10,56 @@
   "registered_utc": "2026-12-10T09:31:32.810185+00:00",
   "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
   "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
-  "change": "Run 200 stock SFT optimizer steps at the verified 1024\u00d71 point with the fixed seed and original eight-rank training data.",
+  "change": "Run 200 stock SFT optimizer steps at the verified 1024×1 point with the fixed seed and original eight-rank training data.",
   "hypothesis": "A separate stock trajectory supplies the longer guide quality reference once code changes qualify for training comparison.",
   "scope": "training-quality",
-  "outcome": "in-progress",
+  "outcome": "verified-baseline",
   "history": [
     {
       "utc": "2026-12-10T09:31:33.009038+00:00",
       "decision": "allocation-registered",
       "job": "17806",
       "evidence": "profiling/cutedsl-b300/sft/loss-200/schedules/17806.json"
+    },
+    {
+      "utc": "2026-12-10T10:05:40.985324+00:00",
+      "decision": "verified-baseline"
     }
   ],
-  "metrics": {},
+  "metrics": {
+    "steps": 200,
+    "rank_steps": 1600,
+    "first_loss": 1.063822865486145,
+    "last_loss": 0.8159367442131042,
+    "mean_loss": 0.9431697368621826,
+    "max_abs_raw_loss_delta_from_25_step_stock_prefix": 0.006353914737701416,
+    "loss_mean_each_25": [
+      0.978593020439148,
+      0.9447958493232727,
+      0.9717573022842407,
+      0.9322138357162476,
+      0.9421723389625549,
+      0.925116035938263,
+      0.943917920589447,
+      0.9067915916442871
+    ]
+  },
   "evidence": [
     "profiling/cutedsl-b300/sft/loss-200/run.py",
     "profiling/cutedsl-b300/sft/loss-200/observer.sha256",
     "profiling/cutedsl-b300/sft/loss-200/independent/expected.json",
     "profiling/cutedsl-b300/sft/loss-200/schedules/17806.json",
     "profiling/cutedsl-b300/sft/loss-200/preflight/plan.json",
-    "profiling/cutedsl-b300/sft/loss-200/preflight/negative-controls.json"
+    "profiling/cutedsl-b300/sft/loss-200/preflight/negative-controls.json",
+    "profiling/cutedsl-b300/sft/loss-200/results/17806/quality.json",
+    "profiling/cutedsl-b300/sft/loss-200/results/17806/plan.json",
+    "profiling/cutedsl-b300/sft/loss-200/results/17806/stock-measure/recording.json",
+    "profiling/cutedsl-b300/sft/loss-200/results/17806/stock-measure/config.yaml",
+    "profiling/cutedsl-b300/sft/loss-200/independent/17806.json"
   ],
   "verification": {
-    "state": "pending",
-    "comment": "Awaiting an independent review."
+    "state": "passed",
+    "comment": "Independent reconstruction matched all 1,600 actual B300 inputs, labels, layouts, rank ordering and optimizer updates, and all 200 losses and gradient norms were finite. This is one stock 200-step quality trajectory. A paired candidate still requires its own training observations."
   },
   "job": "17806"
 }

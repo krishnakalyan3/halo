@@ -1,0 +1,38 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/training-dataloader/arrow-numpy-typed/PROTOCOL.md": "b7f5e06c062b3883db9f13cb1fb1bc3100b4e8a811ec8ac0891e73473a76e270",
+    "profiling/training-dataloader/arrow-numpy-typed/source-receipt.json": "e9b11be14b94378a3eb5b21991e8b2e1c029edd888bb8c7e92a6dc3da8aa357d",
+    "profiling/training-dataloader/arrow-numpy-typed/arm.py": "96cb55365eed0a55df1c874820627f2b336fc5bd47ae8099c84de0ff39c2d286",
+    "profiling/training-dataloader/arrow-numpy-typed/campaign.sh": "09b7b972c677d7338a84d16f8eeef44abe533144f003520fb15cedb9b61cc262",
+    "profiling/training-dataloader/arrow-numpy-typed/independent/guard.json": "9750110d4dfbd6c38ca613995ac18c8748e570d56d9ddbe17498103bbbae666b",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py": "94b8bce47492a9b62305e021f8e5906497cad6c5397badec5fc84de8d3352d7f",
+    "profiling/cutedsl-b300/sft/length-floors/independent/2048x1-expected.json": "033a4f7b141d7b63e6dc209594796d54c41fddec23ef378bc43a98a8816c4165",
+    "profiling/cutedsl-b300/sft/length-floors/independent/32768x1-expected.json": "a833aa64a2593d6d05e0e624f21575dc65b84028a885eff8e04eb223cf7870e4"
+  },
+  "id": "numpy-row-format-typed",
+  "lane": "training-dataloader",
+  "registered_utc": "2026-12-10T10:08:30.978738+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Use native NumPy row formatting on unformatted, three-column Arrow training shards with precisely typed, non-null token and mask lists.",
+  "hypothesis": "Avoiding Python integer materialization can shorten complete 25-batch host delivery with the normal trainer at 2k and 32k sequence lengths.",
+  "scope": "host-dataloader",
+  "outcome": "in-progress",
+  "history": [],
+  "metrics": {},
+  "evidence": [
+    "profiling/training-dataloader/arrow-numpy-typed/PROTOCOL.md",
+    "profiling/training-dataloader/arrow-numpy-typed/source-receipt.json",
+    "profiling/training-dataloader/arrow-numpy-typed/arm.py",
+    "profiling/training-dataloader/arrow-numpy-typed/campaign.sh",
+    "profiling/training-dataloader/arrow-numpy-typed/independent/guard.json",
+    "profiling/category-data-processing/webdataset/sft-indexed-fetch/training.py",
+    "profiling/cutedsl-b300/sft/length-floors/independent/2048x1-expected.json",
+    "profiling/cutedsl-b300/sft/length-floors/independent/32768x1-expected.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

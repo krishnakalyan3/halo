@@ -1,0 +1,42 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/category-weight-loading/stock-state-protocol.md": "922695a828dcd17bc529d4778771ec9ea971ffeb1973c9234c41d99e9aafad6e",
+    "profiling/category-weight-loading/stock-state-contract.json": "a388dbad97bc94daeee46ed463ee6814e4a85234a428bb031c1a95f664367a1a",
+    "profiling/category-weight-loading/verify_stock_state.py": "4a85d006fa9a71f85d17c77ac7503852030b57cfabe69d4c545947e53e62e60f",
+    "profiling/category-weight-loading/measure.py": "0d2ab24b6e9069d230fd7f0105862a78d6db8a734acb5d25dc46d222621248bc",
+    "profiling/category-weight-loading/arm.sbatch": "520726b9c0895bcbf8c577b06e54a7abddf1434e1ee4044b5c6a8c083c61f218"
+  },
+  "id": "stock-live-state",
+  "lane": "weight-loading",
+  "registered_utc": "2026-12-10T10:11:03.946403+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "change": "Hash all materialized state across eight real B300 ranks and compare every rank/source tensor with the released converted checkpoint.",
+  "hypothesis": "Both preceding pilots reached the required stock-loaded state; auditing the full values now can establish a trustworthy baseline for loader changes.",
+  "scope": "checkpoint-state",
+  "outcome": "in-progress",
+  "history": [
+    {
+      "utc": "2026-12-10T10:11:04.149955+00:00",
+      "event": "Separate full-state inspection scheduled",
+      "job": 17813,
+      "schedule_receipt": "profiling/category-weight-loading/17813-state-registration.json"
+    }
+  ],
+  "metrics": {
+    "slurm_job": 17813
+  },
+  "evidence": [
+    "profiling/category-weight-loading/stock-state-protocol.md",
+    "profiling/category-weight-loading/stock-state-contract.json",
+    "profiling/category-weight-loading/verify_stock_state.py",
+    "profiling/category-weight-loading/measure.py",
+    "profiling/category-weight-loading/arm.sbatch",
+    "profiling/category-weight-loading/17813-state-registration.json"
+  ],
+  "verification": {
+    "state": "pending",
+    "comment": "Awaiting an independent review."
+  }
+}

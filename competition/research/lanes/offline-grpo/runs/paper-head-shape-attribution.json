@@ -1,0 +1,48 @@
+{
+  "custom_metric": null,
+  "protocol_sha256": {
+    "profiling/paper-head-shapes/PROTOCOL.md": "91bb6c7863996148204b5a9994cfb3d8871da1ae378273f99b4b527d3fc1cdc7"
+  },
+  "id": "paper-head-shape-attribution",
+  "lane": "offline-grpo",
+  "registered_utc": "2026-12-10T09:58:12.304469+00:00",
+  "base": "a1cdabc52f2dc5dc6befff3b34fcfc7a33570cc3",
+  "head": "8b017d544e4683b4676ee9b8cb2248bbdd960e8c",
+  "change": "Attribute diverging 128/512 exact indexed-target performance to ordinary shape use before considering any dispatch",
+  "hypothesis": "Individual rollout lengths may differ materially from flat head call tiles in joint eight-row GRPO training; two isolated shapes cannot establish a safe speed region",
+  "scope": "Source-replayed genuine 17794 eight-rank training shape census; existing one-B300 17798 complete output-head pairs",
+  "outcome": "rejected",
+  "history": [
+    {
+      "utc": "2026-12-10T10:05:53.533147+00:00",
+      "decision": "rejected"
+    }
+  ],
+  "metrics": {
+    "verified_rank_steps": 800,
+    "scored_rank_steps": 760,
+    "scored_sequence_tiles": 790,
+    "scored_completion_positions": 2224258,
+    "scored_median_tile_positions": 2867.5,
+    "scored_tiles_at_128": 0,
+    "scored_tiles_at_512": 0,
+    "count_scored_tiles_at_most_128": 5,
+    "positions_in_scored_tiles_at_most_128": 150,
+    "count_scored_tiles_at_most_512": 25,
+    "positions_in_scored_tiles_at_most_512": 5261,
+    "controlled_gpu_median_128": 1.131859234017478,
+    "controlled_gpu_median_512": 0.9319013539996085
+  },
+  "evidence": [
+    "profiling/paper-head-shapes/PROTOCOL.md",
+    "profiling/paper-head-shapes/shape-census.json",
+    "profiling/paper-head-shapes/head-calls.tsv",
+    "profiling/paper-head-shapes/device-evidence.json",
+    "profiling/paper-head-shapes/independent/verified.json",
+    "profiling/paper-head-shapes/README.md"
+  ],
+  "verification": {
+    "state": "passed",
+    "comment": "Independent reconstruction from all 64 original Arrow shards and all 800 GPU authenticated rank-step indices agrees exactly with the CPU scorer probe. Two isolated B300 shapes have opposite effects and neither exact shape occurs in the real training tile stream, so no production cutoff follows."
+  }
+}

@@ -18,7 +18,7 @@
   "change": "Repeat the stock eight-rank policy load with the reference BF16 compute context for the following evaluation forward.",
   "hypothesis": "The raw evaluation after loading should reproduce the mixed-precision context and exposed logits dtype of the stock trainer on real inputs.",
   "scope": "custom-workload",
-  "outcome": "in-progress",
+  "outcome": "failed",
   "history": [
     {
       "utc": "2026-12-10T09:49:16.770822+00:00",
@@ -33,17 +33,30 @@
         "arm.sbatch": "0b75cfb37054f3e32f3a04d55e538c9ac3319da74bf7d547966cb0adbcf10879",
         "measure.py": "65be4db21ef71bd1ae55f1e612ebdd7d0267751f3cde370b40e13b2306955afe"
       }
+    },
+    {
+      "utc": "2026-12-10T10:10:41.603128+00:00",
+      "decision": "failed"
     }
   ],
-  "metrics": {},
+  "metrics": {
+    "loaded_ranks": 8,
+    "loaded_tensors_per_rank": 765,
+    "expert_sharded_per_rank": 72,
+    "failed_first_forwards": 8,
+    "completed_timing_receipts": 0
+  },
   "evidence": [
     "profiling/category-weight-loading/bf16-first-use/README.md",
     "profiling/category-weight-loading/bf16-first-use/17808-registration.json",
-    "profiling/category-weight-loading/bf16-first-use/independent/verified.json"
+    "profiling/category-weight-loading/bf16-first-use/independent/verified.json",
+    "profiling/category-weight-loading/bf16-first-use/results/17808/diagnosis.json",
+    "profiling/category-weight-loading/bf16-first-use/results/17808/arm/setup.json",
+    "profiling/lane-hillclimb/scheduler-outcomes/17808.json"
   ],
   "verification": {
-    "state": "pending",
-    "comment": "Awaiting an independent review."
+    "state": "failed",
+    "comment": "Original BF16 FlashAttention setup completed. Actual first-use on the unwrapped stock policy then hit the DeepEP elastic dispatch buffer-size assertion on every rank. The raw policy was observed before the normal Trainer FSDP2 setup. The failing routed tensor dtype and model-state fingerprint were not captured, and policy-ready clocks were not persisted."
   },
   "job": "17808"
 }

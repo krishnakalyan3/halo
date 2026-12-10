@@ -1,0 +1,153 @@
+{
+  "row": "mistral-small-4-sft-ep8",
+  "sequence_count": 6,
+  "is_full_declared_sweep": true,
+  "source": "Complete physical canonical.jsonl read compared to kit build.json rows/SHA and .sha256.",
+  "training_steps": 0,
+  "lengths": [
+    {
+      "sequence": 1024,
+      "canonical_rows": 6400,
+      "sha256": "56e488d12b7a8d4cb114d98c79ddb48e92def94b21d4796a929fbff80f45694b",
+      "canonical_bytes": 68604457,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 1024,
+        "rows": 6400,
+        "data_parallel_size": 8,
+        "sha256": "56e488d12b7a8d4cb114d98c79ddb48e92def94b21d4796a929fbff80f45694b"
+      },
+      "matches_17787_canonical_data": true
+    },
+    {
+      "sequence": 2048,
+      "canonical_rows": 4800,
+      "sha256": "5912fc895a2b7a6600a8693122e68e452ad5347b1b7807a1dc9a7d2f408233d6",
+      "canonical_bytes": 102795820,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 2048,
+        "rows": 4800,
+        "data_parallel_size": 8,
+        "sha256": "5912fc895a2b7a6600a8693122e68e452ad5347b1b7807a1dc9a7d2f408233d6"
+      },
+      "matches_17787_canonical_data": false
+    },
+    {
+      "sequence": 4096,
+      "canonical_rows": 2400,
+      "sha256": "f6f9e82cf167d83e3e4e1fd99163299fc24ed999b8b4064202eae3db2e65d58c",
+      "canonical_bytes": 102753434,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 4096,
+        "rows": 2400,
+        "data_parallel_size": 8,
+        "sha256": "f6f9e82cf167d83e3e4e1fd99163299fc24ed999b8b4064202eae3db2e65d58c"
+      },
+      "matches_17787_canonical_data": false
+    },
+    {
+      "sequence": 8192,
+      "canonical_rows": 1200,
+      "sha256": "941de58dd4c11b4e3055c50bc1ee9107d0568ec160f548086fa6414b9f0da76b",
+      "canonical_bytes": 102737337,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 8192,
+        "rows": 1200,
+        "data_parallel_size": 8,
+        "sha256": "941de58dd4c11b4e3055c50bc1ee9107d0568ec160f548086fa6414b9f0da76b"
+      },
+      "matches_17787_canonical_data": false
+    },
+    {
+      "sequence": 16384,
+      "canonical_rows": 600,
+      "sha256": "b7028c35f84a29d13f6fc2de01e395952b2cce259edfd174cdd0864bedb582fc",
+      "canonical_bytes": 102727904,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 16384,
+        "rows": 600,
+        "data_parallel_size": 8,
+        "sha256": "b7028c35f84a29d13f6fc2de01e395952b2cce259edfd174cdd0864bedb582fc"
+      },
+      "matches_17787_canonical_data": false
+    },
+    {
+      "sequence": 32768,
+      "canonical_rows": 200,
+      "sha256": "0bb20e013b2cfa7290c95bdf6c23dc1580e50e8fe228b52f43e58d0573521809",
+      "canonical_bytes": 68485445,
+      "build": {
+        "row": "mistral-small-4-sft-ep8",
+        "model": {
+          "id": "mistralai/Mistral-Small-4-119B-2603",
+          "revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d"
+        },
+        "dataset": {
+          "id": "HuggingFaceH4/ultrachat_200k",
+          "config": null,
+          "split": "train_sft",
+          "revision": "8049631c405ae6576f93f445c6b8166f76f5505a"
+        },
+        "seq": 32768,
+        "rows": 200,
+        "data_parallel_size": 8,
+        "sha256": "0bb20e013b2cfa7290c95bdf6c23dc1580e50e8fe228b52f43e58d0573521809"
+      },
+      "matches_17787_canonical_data": false
+    }
+  ]
+}

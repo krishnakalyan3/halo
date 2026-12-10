@@ -62,6 +62,11 @@ def uses_standard_dataset_methods(dataset: Dataset) -> bool:
     return type(dataset) is Dataset and not _overrides_methods(dataset)
 
 
+def is_plain_text_worker_dataset(dataset: Dataset) -> bool:
+    """A Halo shard view or an unmodified HF Dataset can launch the ordinary forked raw-text workers."""
+    return type(dataset) is _TextShardView or uses_standard_dataset_methods(dataset)
+
+
 def can_batch_raw_text(dataset: Dataset, tokenizer, text_field: str) -> bool:
     """Batch plain columns and deterministic native encoders. A row transform may depend on its input batch size."""
     if (

@@ -1,7 +1,9 @@
 """Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
 
+import builtins
 import functools
 from collections.abc import Callable
+from types import FunctionType
 from typing import Any
 
 import numpy as np
@@ -295,3 +297,89 @@ def build_text_row_processor(
         return {"input_ids": rows, "attention_mask": masks}
 
     return process_batch if batched else process_row
+
+
+# The cache key recursively includes the source of process_batch and these helpers. Leave the
+# ordinary map unchanged; a detached worker may specialize only the original raw-ID implementation.
+_TEXT_HELPERS = {
+    fn.__name__: (fn, fn.__code__) for fn in (_raw_batch_ids, _finish_text_ids, _raw_text_table, build_rejection_row)
+}
+
+
+def raw_text_worker_tokenizer(callback):
+    """Recover the tokenizer only from an unmodified, built-in batched text callback."""
+    if (
+        type(callback) is not FunctionType
+        or callback.__dict__
+        or callback.__defaults__
+        or callback.__kwdefaults__
+        or callback.__module__ != __name__
+        or callback.__qualname__ != "build_text_row_processor.<locals>.process_batch"
+        or callback.__code__ not in build_text_row_processor.__code__.co_consts
+        or not callback.__closure__
+    ):
+        return None
+    namespace = callback.__globals__
+    if any(namespace.get(name) is not fn or fn.__code__ is not code for name, (fn, code) in _TEXT_HELPERS.items()):
+        return None
+    for name in callback.__code__.co_names:
+        if name in globals():
+            if namespace.get(name) is not globals()[name]:
+                return None
+        elif hasattr(builtins, name):
+            if namespace.get(name, callback.__builtins__.get(name)) is not getattr(builtins, name):
+                return None
+        elif name in namespace:
+            return None
+    try:
+        captured = dict(
+            zip(callback.__code__.co_freevars, (cell.cell_contents for cell in callback.__closure__), strict=True)
+        )
+    except ValueError:
+        return None  # A user may construct a function with an empty cell.
+    tokenizer = captured.pop("tokenizer", None)
+    return tokenizer if all(type(value) in (str, int, bool, type(None)) for value in captured.values()) else None
+
+
+def with_worker_text_encoder(callback, tokenizer, encode, close):
+    """Specialize raw IDs on one worker copy while preserving live global and builtin lookups."""
+    namespace = callback.__globals__
+    original, original_code = _TEXT_HELPERS["_raw_batch_ids"]
+
+    def worker_ids(current, documents):
+        if current is not tokenizer:
+            return namespace["_raw_batch_ids"](current, documents)
+        threshold = current.model_max_length
+        rows = encode(documents)
+        if rows is None:
+            rows = namespace["_raw_batch_ids"](current, documents)
+        else:
+            for ids in rows:
+                current._eventual_warn_about_too_long_sequence(ids, max_length=None, verbose=True)
+        # A length warning can synchronously run an arbitrary application handler on either route.
+        # Retire this immutable plan after that batch, even if the handler changed the threshold.
+        if type(threshold) is not int or any(len(row) > threshold for row in rows):
+            close()
+        return rows
+
+    class WorkerGlobals(dict):
+        def __missing__(self, name):
+            value = namespace[name]
+            if name == "_raw_batch_ids" and value is original and value.__code__ is original_code:
+                return worker_ids
+            if name in _TEXT_HELPERS:
+                function, code = _TEXT_HELPERS[name]
+                if value is not function or function.__code__ is not code:
+                    close()
+            return value
+
+    # A copied dict would silently discard a later application override, including one installed
+    # by a logging handler during a warning. Keep every subsequent LOAD_GLOBAL tied to this task.
+    worker = FunctionType(
+        callback.__code__,
+        WorkerGlobals(__builtins__=callback.__builtins__),
+        callback.__name__,
+        callback.__defaults__,
+        callback.__closure__,
+    )
+    return functools.update_wrapper(worker, callback)

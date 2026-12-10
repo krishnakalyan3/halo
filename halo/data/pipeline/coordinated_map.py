@@ -37,6 +37,7 @@ from halo.data.pipeline.map_column_types import (
     has_json_leaves,
     merge_retyped_columns,
 )
+from halo.data.pipeline.native_text_source.worker import restore_text_worker, text_worker_operation
 from halo.data.pipeline.rejected_rows import dataset_total_size, is_valid_example, report_rejected_rows
 from halo.data.sources.dataset_cache import publish_cached_download
 from halo.env import env_int
@@ -143,7 +144,7 @@ def reject_self_capturing_fn(func: Callable, num_proc: int | None, operation: st
 
 def _load_map_callable(payload: bytes, cache_key: str) -> Callable:
     """The bare callable a :class:`_PickledOnceCallable` pickled; ``cache_key`` only enters the fingerprint."""
-    return ForkingPickler.loads(payload)
+    return restore_text_worker(ForkingPickler.loads(payload), cache_key, len(payload))
 
 
 class _PickledOnceCallable:
@@ -319,13 +320,15 @@ def _cached_map_or_filter(
             fn = build_pinned_map_fn(fn, pinned, batched=op_kwargs.get("batched", False))
         work = _operation_work(operation, source, fn, desc, op_kwargs)
 
-    return coordinated_dataset_operation(
-        work,
-        dataset=dataset,
-        operation_name=operation_name,
-        num_proc=num_proc,
-        cache_file_name=cache_file_name,
-    )
+    bare = fn._fn if type(fn) is _PickledOnceCallable else None
+    with text_worker_operation(bare, dataset, num_proc, cache_file_name):
+        return coordinated_dataset_operation(
+            work,
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
 
 
 def coordinated_map(

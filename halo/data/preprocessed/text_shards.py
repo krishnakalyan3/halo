@@ -53,28 +53,35 @@ class _TextShardView(Dataset):
         return super().shard(num_shards, index, contiguous=contiguous, **kwargs)
 
 
+def can_batch_raw_text(dataset: Dataset, tokenizer, text_field: str) -> bool:
+    """Batch plain columns and deterministic native encoders. A row transform may depend on its input batch size."""
+    if (
+        type(dataset) is not Dataset
+        or dataset.format["type"] is not None
+        or text_field not in dataset.format["columns"]
+        or type(tokenizer) is not TokenizersBackend
+        or type(tokenizer.backend_tokenizer) is not Tokenizer
+        or hasattr(tokenizer, "_switch_to_input_mode")
+    ):
+        return False
+    model = tokenizer.backend_tokenizer.model
+    # BPE dropout and Unigram sampling retain their original per-document RNG scheduling.
+    return not ((isinstance(model, BPE) and model.dropout) or (isinstance(model, Unigram) and model.alpha is not None))
+
+
 def byte_balanced_text_view(dataset: Dataset, tokenizer, text_field: str, append_eos: bool, workers: int) -> Dataset:
     """Use byte-balanced workers where every row writes nonempty, consistently typed integer lists."""
     if (
         workers < 2
         or len(dataset) <= workers
-        or type(dataset) is not Dataset
+        or not can_batch_raw_text(dataset, tokenizer, text_field)
         or dataset._indices is not None
         or dataset.list_indexes()
-        or dataset.format["type"] is not None
         or set(dataset.format["columns"]) != set(dataset.column_names)
-        or text_field not in dataset.column_names
         or {"input_ids", "attention_mask"}.intersection(dataset.column_names)
-        or type(tokenizer) is not TokenizersBackend
-        or type(tokenizer.backend_tokenizer) is not Tokenizer
-        or hasattr(tokenizer, "_switch_to_input_mode")
         or not append_eos
         or tokenizer.eos_token_id is None
     ):
-        return dataset
-    model = tokenizer.backend_tokenizer.model
-    # Unigram samples only when alpha is set. Keep each document on its original worker's RNG stream.
-    if (isinstance(model, BPE) and model.dropout) or (isinstance(model, Unigram) and model.alpha is not None):
         return dataset
     text = dataset.data.column(text_field)
     if not (pa.types.is_string(text.type) or pa.types.is_large_string(text.type)):

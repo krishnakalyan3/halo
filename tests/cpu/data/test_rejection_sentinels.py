@@ -21,7 +21,7 @@ from halo.data.pipeline.coordinated_map import coordinated_map, coordinated_map_
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
-from halo.data.preprocessed.text_shards import byte_balanced_text_view
+from halo.data.preprocessed.text_shards import byte_balanced_text_view, can_batch_raw_text
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
 from halo.data.turn_markers import resolve_eos_token_ids
 from scripts.training.grpo.online import build_rlvr_row_fn
@@ -271,6 +271,20 @@ def test_sampled_text_models_keep_the_original_worker_shards(model):
     tokenizer.backend_tokenizer.model = model
     dataset = Dataset.from_dict({"body": ["x" * 20] * 16 + ["x"] * 48})
     assert byte_balanced_text_view(dataset, tokenizer, "body", True, 2) is dataset
+    assert not can_batch_raw_text(dataset, tokenizer, "body")
+
+
+def test_raw_dataset_transform_observes_one_document_per_call():
+    def transform(batch):
+        if "text" in batch:
+            words = batch["text"]
+            batch["text"] = ["a" if len(words) == 1 else "b"] * len(words)
+        return batch
+
+    data = Dataset.from_dict({"text": ["a"] * 40}).with_transform(transform)
+    config = PreprocessingConfig(model_name_or_path="local", mode="text", max_length=8, num_proc=1)
+    rows = tokenize_dataset(data, _sharding_tokenizer(), config).with_format(None)[:]
+    assert rows == {"input_ids": [[0, 3]] * 40, "attention_mask": [[1, 1]] * 40}
 
 
 def test_byte_balanced_map_keeps_order_positions_and_reuses_a_partial_cache(tmp_path):

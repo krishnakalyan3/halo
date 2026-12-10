@@ -11,7 +11,7 @@ from datasets import Dataset, Features
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
-from transformers import AutoConfig, PreTrainedTokenizer, TokenizersBackend
+from transformers import AutoConfig, PreTrainedTokenizer
 
 from halo.data.chat_render import warn_if_reply_misses_generation_prompt
 from halo.data.completion_spans import (
@@ -29,7 +29,7 @@ from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_r
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
-from halo.data.preprocessed.text_shards import byte_balanced_text_view
+from halo.data.preprocessed.text_shards import byte_balanced_text_view, can_batch_raw_text
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
 from halo.data.vlm_render import (
     VLM_GRID_COLUMNS,
@@ -267,14 +267,9 @@ def tokenize_dataset(
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     num_proc = resolve_map_num_proc(config.num_proc)
-    # Custom and wrapped tokenizers may support only scalar text. A missing field follows the scalar rejection path.
-    batched = (
-        config.mode == "text" and type(tokenizer) is TokenizersBackend and config.text_field in dataset.column_names
-    )
-    # HF may preserve same-named source column types. Inspect the caller's schema before constructing our shard view.
-    arrow_batch = (
-        batched and type(dataset) is Dataset and not {"input_ids", "attention_mask"}.intersection(dataset.column_names)
-    )
+    batched = config.mode == "text" and can_batch_raw_text(dataset, tokenizer, config.text_field)
+    # Datasets may preserve same-named source column types. Inspect the original schema before making a shard view.
+    arrow_batch = batched and not {"input_ids", "attention_mask"}.intersection(dataset.column_names)
     if config.mode == "text":
         dataset = byte_balanced_text_view(dataset, tokenizer, config.text_field, config.append_eos, num_proc)
         # Equal-length selections of the same backing file can take the ordinary sharding path as well.

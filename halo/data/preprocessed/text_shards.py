@@ -57,10 +57,15 @@ def _overrides_methods(instance) -> bool:
     return any(callable(getattr(type(instance), name, None)) for name in vars(instance))
 
 
+def uses_standard_dataset_methods(dataset: Dataset) -> bool:
+    """A fresh shard view would discard methods supplied by a subclass or by the caller on this instance."""
+    return type(dataset) is Dataset and not _overrides_methods(dataset)
+
+
 def can_batch_raw_text(dataset: Dataset, tokenizer, text_field: str) -> bool:
     """Batch plain columns and deterministic native encoders. A row transform may depend on its input batch size."""
     if (
-        type(dataset) is not Dataset
+        not uses_standard_dataset_methods(dataset)
         or dataset.format["type"] is not None
         or text_field not in dataset.format["columns"]
         or type(tokenizer) is not TokenizersBackend

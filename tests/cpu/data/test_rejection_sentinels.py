@@ -6,6 +6,7 @@
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
+from types import MethodType
 
 import pyarrow as pa
 import pytest
@@ -314,6 +315,25 @@ def test_raw_dataset_transform_observes_one_document_per_call():
     config = PreprocessingConfig(model_name_or_path="local", mode="text", max_length=8, num_proc=1)
     rows = tokenize_dataset(data, _sharding_tokenizer(), config).with_format(None)[:]
     assert rows == {"input_ids": [[0, 3]] * 40, "attention_mask": [[1, 1]] * 40}
+
+
+def test_raw_text_uses_the_custom_datasets_own_map(monkeypatch):
+    dataset = Dataset.from_dict({"text": ["a " * 12] * 16 + ["a"] * 48})
+    calls = []
+
+    def map_with_substitution(self, function, *args, **kwargs):
+        calls.append((self is dataset, kwargs.get("batched", False)))
+
+        def substitute(row):
+            return function({**row, "text": "b"})
+
+        return Dataset.map(self, substitute, *args, **kwargs)
+
+    monkeypatch.setattr(dataset, "map", MethodType(map_with_substitution, dataset))
+    config = PreprocessingConfig(model_name_or_path="local", mode="text", max_length=16, num_proc=2)
+    rows = tokenize_dataset(dataset, _sharding_tokenizer(), config).with_format(None)[:]
+    assert calls == [(True, False)]
+    assert rows == {"input_ids": [[1, 3]] * 64, "attention_mask": [[1, 1]] * 64}
 
 
 def test_byte_balanced_map_keeps_order_positions_and_reuses_a_partial_cache(tmp_path):

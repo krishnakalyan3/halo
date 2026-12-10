@@ -29,7 +29,11 @@ from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_r
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
-from halo.data.preprocessed.text_shards import byte_balanced_text_view, can_batch_raw_text
+from halo.data.preprocessed.text_shards import (
+    byte_balanced_text_view,
+    can_batch_raw_text,
+    uses_standard_dataset_methods,
+)
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
 from halo.data.vlm_render import (
     VLM_GRID_COLUMNS,
@@ -267,10 +271,11 @@ def tokenize_dataset(
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     num_proc = resolve_map_num_proc(config.num_proc)
-    batched = config.mode == "text" and can_batch_raw_text(dataset, tokenizer, config.text_field)
+    plain_text = config.mode == "text" and uses_standard_dataset_methods(dataset)
+    batched = plain_text and can_batch_raw_text(dataset, tokenizer, config.text_field)
     # Datasets may preserve same-named source column types. Inspect the original schema before making a shard view.
     arrow_batch = batched and not {"input_ids", "attention_mask"}.intersection(dataset.column_names)
-    if config.mode == "text":
+    if plain_text:
         dataset = byte_balanced_text_view(dataset, tokenizer, config.text_field, config.append_eos, num_proc)
         # Equal-length selections of the same backing file can take the ordinary sharding path as well.
         dataset = keyed_by_fingerprint(dataset)
@@ -285,11 +290,15 @@ def tokenize_dataset(
         ),
         desc=f"tokenizing {split_name}",
         num_proc=num_proc,
+        # A custom Dataset must receive its own map call. Its fingerprint distinguishes equal-length selections.
+        cache_key_extras={"source_fingerprint": dataset._fingerprint}
+        if config.mode == "text" and not plain_text
+        else None,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
         **({"batched": True, "batch_size": _TEXT_ENCODING_BATCH_SIZE} if batched else {}),
         # Raw text emits two integer lists. Skip the writer's per-token scan for mixed JSON values.
-        **({"on_mixed_types": None} if config.mode == "text" else {}),
+        **({"on_mixed_types": None} if plain_text else {}),
     )
     tokenized = _drop_rejected_rows(
         tokenized,
@@ -301,7 +310,7 @@ def tokenize_dataset(
             "assistant_message_template that does not match the rendered assistant turn"
         ),
         context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
-        raw_text=config.mode == "text",
+        raw_text=plain_text,
     )
     tokenized = _bake_labels(tokenized, tokenizer, config, split_name, eos_token_ids)
     _reject_fully_masked_labels(tokenized, split_name)

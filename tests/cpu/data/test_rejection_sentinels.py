@@ -4,12 +4,14 @@
 :func:`blank_conversation` carry real types; the VLM map pins its schema via ``features=``."""
 
 from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
 
 import pyarrow as pa
 import pytest
 from datasets import Dataset
 from tokenizers import Tokenizer
-from tokenizers.models import WordLevel
+from tokenizers.models import BPE, Unigram, WordLevel
 from tokenizers.pre_tokenizers import WhitespaceSplit
 from transformers import TokenizersBackend
 
@@ -18,6 +20,7 @@ from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.text_shards import byte_balanced_text_view
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
 from halo.data.turn_markers import resolve_eos_token_ids
 from scripts.training.grpo.online import build_rlvr_row_fn
@@ -246,6 +249,89 @@ def test_tokenize_dataset_all_rejected_still_fails_loud():
     config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=1)
     with pytest.raises(ValueError, match="Every example in the 'train' split was dropped"):
         tokenize_dataset(dataset, _WordTokenizer(), config)
+
+
+def _sharding_tokenizer():
+    backend = Tokenizer(WordLevel({"a": 0, "b": 1, "[UNK]": 2, "[EOS]": 3}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    return TokenizersBackend(tokenizer_object=backend, eos_token="[EOS]")
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        BPE(vocab={"x": 0, "[EOS]": 1}, merges=[], dropout=0.25),
+        Unigram([("x", 0.0), ("[EOS]", -1.0)], unk_id=0, alpha=0.5, nbest_size=2),
+    ],
+)
+def test_sampled_text_models_keep_the_original_worker_shards(model):
+    tokenizer = TokenizersBackend(tokenizer_object=Tokenizer(model), eos_token="[EOS]")
+    # HF copies the native tokenizer at construction; Unigram's on-the-fly sampling settings are not serialized.
+    tokenizer.backend_tokenizer.model = model
+    dataset = Dataset.from_dict({"body": ["x" * 20] * 16 + ["x"] * 48})
+    assert byte_balanced_text_view(dataset, tokenizer, "body", True, 2) is dataset
+
+
+def test_byte_balanced_map_keeps_order_positions_and_reuses_a_partial_cache(tmp_path):
+    # The first chunk is a slice with nonzero Arrow offsets, the second starts at zero.
+    left = pa.array(["unused", *(["é" * 20] * 16)], type=pa.large_string()).slice(1)
+    right = pa.array(["a"] * 48, type=pa.large_string())
+    dataset = Dataset(pa.table({"body": pa.chunked_array([left, right])}))
+    view = byte_balanced_text_view(dataset, _sharding_tokenizer(), "body", True, 2)
+    shards = [view.shard(2, index) for index in range(2)]
+    assert [len(shard) for shard in shards] == [9, 55]
+    assert all(type(shard) is Dataset for shard in shards)
+
+    def record_index(row, index):
+        return {"body": row["body"], "position": index}
+
+    kwargs = {"with_indices": True, "num_proc": 2, "cache_file_name": str(tmp_path / "worker.arrow")}
+    output = view.map(record_index, **kwargs)
+    assert type(output) is Dataset and len(output.shard(2, 0)) == 32
+    first, second = [Path(cache["filename"]) for cache in output.cache_files]
+    cached_stat = first.stat()
+    expected = output[:]
+    del output
+    second.unlink()
+    replay = view.map(record_index, **kwargs)
+    assert replay[:] == expected == {"body": list(dataset["body"]), "position": list(range(64))}
+    assert first.stat().st_mtime_ns == cached_stat.st_mtime_ns and second.is_file()
+
+
+def test_byte_balanced_tokenization_rekeys_equal_byte_boundaries_and_skips_nonstandard_inputs(tmp_path):
+    tokenizer = _sharding_tokenizer()
+    config = PreprocessingConfig(
+        model_name_or_path="local-test", mode="text", text_field="body", max_length=4, num_proc=2
+    )
+    groups = [[" ".join([word] * 20)] * 16 + [None, ""] + [word] * 46 for word in ("a", "b")]
+    Dataset.from_dict({"body": groups[0] + groups[1]}).save_to_disk(tmp_path / "corpus")
+    source = Dataset.load_from_disk(tmp_path / "corpus")
+    # The two contiguous selections share the source file, row count and UTF-8 lengths.
+    for token_id in (0, 1):
+        dataset = source.select(range(64 * token_id, 64 * (token_id + 1)))
+        assert byte_balanced_text_view(dataset, tokenizer, "body", True, 2) is not dataset
+        baked = tokenize_dataset(dataset, tokenizer, config)
+        expected = [[token_id] * 3 + [3]] * 16 + [[token_id, 3]] * 46
+        assert baked[:] == {"input_ids": expected, "attention_mask": [[1] * len(ids) for ids in expected]}
+        assert baked.features.arrow_schema.field("input_ids").type == pa.list_(pa.int32())
+        assert baked.features.arrow_schema.field("attention_mask").type == pa.list_(pa.int8())
+
+    for unusual in (
+        dataset.select([20, 0, 20, 1, 20]),
+        dataset.with_format("numpy"),
+        Dataset.from_dict({"body": ["", None] * 12}),
+        Dataset.from_dict({"body": [5, 4, 3, 2]}),
+        Dataset.from_dict({"body": ["x" * 500, "a", "a", "a", "a", "a"]}),
+    ):
+        assert byte_balanced_text_view(unusual, tokenizer, "body", True, 3) is unusual
+    assert byte_balanced_text_view(dataset, tokenizer, "body", False, 2) is dataset
+    assert byte_balanced_text_view(dataset, _WordTokenizer(), "body", True, 2) is dataset
+    for indices, ids in (([20, 84, 20], [0, 1, 0]), ([84, 20, 84], [1, 0, 1])):
+        baked = tokenize_dataset(source.select(indices), tokenizer, config)
+        assert list(baked["input_ids"]) == [[value, 3] for value in ids]
+    assert tokenize_dataset(dataset, tokenizer, replace(config, max_length=2))[0]["input_ids"] == [1, 3]
+    tokenizer.backend_tokenizer.model = WordLevel({"b": 0, "a": 1, "[UNK]": 2, "[EOS]": 3}, unk_token="[UNK]")
+    assert tokenize_dataset(dataset, tokenizer, config)[0]["input_ids"] == [0, 0, 0, 3]
 
 
 @pytest.mark.parametrize(("eos_id", "id_type"), [(7, pa.int32()), (2**31, pa.int64())])

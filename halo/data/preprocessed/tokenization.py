@@ -24,11 +24,12 @@ from halo.data.completion_spans import (
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
 from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
-from halo.data.pipeline.map_cache_key import carry_cache_key
+from halo.data.pipeline.map_cache_key import carry_cache_key, keyed_by_fingerprint
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.text_shards import byte_balanced_text_view
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
 from halo.data.vlm_render import (
     VLM_GRID_COLUMNS,
@@ -259,6 +260,11 @@ def tokenize_dataset(
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    num_proc = resolve_map_num_proc(config.num_proc)
+    if config.mode == "text":
+        dataset = byte_balanced_text_view(dataset, tokenizer, config.text_field, config.append_eos, num_proc)
+        # Equal-length selections of the same backing file can take the ordinary sharding path as well.
+        dataset = keyed_by_fingerprint(dataset)
     # Custom and wrapped tokenizers may support only scalar text. A missing field follows the scalar rejection path.
     batched = (
         config.mode == "text" and type(tokenizer) is TokenizersBackend and config.text_field in dataset.column_names
@@ -267,7 +273,7 @@ def tokenize_dataset(
         dataset,
         _row_processor(config, tokenizer, eos_token_ids, batched=batched),
         desc=f"tokenizing {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
+        num_proc=num_proc,
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
         **({"batched": True, "batch_size": _TEXT_ENCODING_BATCH_SIZE} if batched else {}),

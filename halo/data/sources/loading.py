@@ -18,6 +18,7 @@ from halo.data.render_columns import (
     resolve_declared_render_columns,
 )
 from halo.data.sources.corpus import build_corpus, placeholder_test_split, resolve_dataset_ratios, subset_dataset_dict
+from halo.data.sources.parquet_loading import try_local_parquet
 from halo.data.sources.paths import (
     DATA_FILE_BUILDERS,
     METADATA_FILE,
@@ -90,6 +91,10 @@ def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
         if is_global_main_process():
             logger.info(f"Loading dataset from local {'file' if builder else 'path'}: {key}")
         try:
+            if builder == "parquet":
+                local = try_local_parquet(key)
+                if local is not None:
+                    return local
             if builder is not None:
                 return load_dataset(builder, data_files=key, keep_in_memory=False)
             return load_from_disk(key, keep_in_memory=False)

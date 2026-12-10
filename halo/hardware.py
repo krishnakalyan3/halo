@@ -232,19 +232,39 @@ def _read_cgroup_file(path: str) -> str | None:
         return None
 
 
-def _own_cgroup_dirs() -> list[str]:
+def _own_cgroup_dirs(controller: str = "cpu") -> list[str]:
     """The directories of this process's cgroup and every ancestor up to the mount, in v2's unified hierarchy and
-    v1's cpu controller. A level the mount does not show reads as no quota, so the walk still reaches the mount's
+    v1's named controller. A level the mount does not show reads as no quota, so the walk still reaches the mount's
     root: v1 Docker mounts the container's own cgroup there, which ``/proc/self/cgroup`` names by its host path."""
     dirs = []
     for line in (_read_cgroup_file(_PROC_SELF_CGROUP) or "").splitlines():
         _, controllers, path = line.split(":", 2)
-        if controllers and "cpu" not in controllers.split(","):
+        if controllers and controller not in controllers.split(","):
             continue
-        mount = os.path.join(_CGROUP_ROOT, "cpu") if controllers else _CGROUP_ROOT
+        mount = os.path.join(_CGROUP_ROOT, controller) if controllers else _CGROUP_ROOT
         parts = [part for part in path.split("/") if part]
         dirs += [os.path.join(mount, *parts[:depth]) for depth in range(len(parts) + 1)]
     return dirs
+
+
+def available_process_ram_bytes() -> int | None:
+    """Host memory available to this process, capped by remaining memory in every enclosing cgroup."""
+    available = available_host_ram_bytes()
+    if available is None:
+        return None
+    for directory in _own_cgroup_dirs("memory"):
+        for limit_name, used_name in (
+            ("memory.max", "memory.current"),
+            ("memory.limit_in_bytes", "memory.usage_in_bytes"),
+        ):
+            limit = _read_cgroup_file(os.path.join(directory, limit_name))
+            if limit in (None, "max", "-1"):
+                continue
+            used = _read_cgroup_file(os.path.join(directory, used_name))
+            if used is None:
+                return None
+            available = min(available, max(0, int(limit) - int(used)))
+    return available
 
 
 def _cpu_quota_at(directory: str) -> int | None:

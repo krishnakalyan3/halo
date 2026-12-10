@@ -49,5 +49,27 @@ def test_no_cuda_has_no_total(fake_cuda, monkeypatch):
     assert not fake_cuda
 
 
+@pytest.mark.parametrize("v1", [False, True])
+def test_process_memory_observes_remaining_parent_quota(monkeypatch, tmp_path, v1):
+    proc = tmp_path / "memberships"
+    root = tmp_path / "controllers"
+    root.mkdir()
+    proc.write_text("3:memory:/outer/inner\n2:cpu:/other\n" if v1 else "0::/outer/inner\n")
+    outer = root / "memory" / "outer" if v1 else root / "outer"
+    inner = outer / "inner"
+    inner.mkdir(parents=True)
+    limit, usage = ("memory.limit_in_bytes", "memory.usage_in_bytes") if v1 else ("memory.max", "memory.current")
+    (outer / limit).write_text("8000")
+    (outer / usage).write_text("7400")
+    (inner / limit).write_text("4000")
+    (inner / usage).write_text("1000")
+    monkeypatch.setattr(hardware, "available_host_ram_bytes", lambda: 10000)
+    monkeypatch.setattr(hardware, "_CGROUP_ROOT", str(root))
+    monkeypatch.setattr(hardware, "_PROC_SELF_CGROUP", str(proc))
+    assert hardware.available_process_ram_bytes() == 600
+    (outer / usage).unlink()
+    assert hardware.available_process_ram_bytes() is None
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

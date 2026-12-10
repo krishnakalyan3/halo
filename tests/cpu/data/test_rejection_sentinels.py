@@ -17,7 +17,7 @@ from transformers import TokenizersBackend
 
 import halo.data.pipeline.text_rows as text_rows
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
-from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
+from halo.data.pipeline.coordinated_map import coordinated_map, coordinated_map_and_filter
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
@@ -495,6 +495,27 @@ def test_arrow_batch_preserves_ordinary_writer_inference(monkeypatch, fallback):
         # An entirely empty first batch infers list<null>. HF rejects a later nonempty sequence.
         with pytest.raises(TypeError, match="cast array of type int64 to null"):
             tokenize_dataset(Dataset.from_dict({"text": [" "] * 32 + ["a"]}), tok, config)
+
+
+def test_byte_balanced_plain_dataset_keeps_direct_arrow_writer(monkeypatch):
+    backend = Tokenizer(WordLevel({"a": 0, "[EOS]": 1, "[UNK]": 2}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    tokenizer = TokenizersBackend(tokenizer_object=backend, eos_token="[EOS]")
+    source = Dataset.from_dict({"text": ["a a a a"] * 32 + ["a"] * 32})
+    config = PreprocessingConfig(model_name_or_path="local-test", mode="text", num_proc=2)
+
+    def check_map(dataset, map_fn, **kwargs):
+        assert len(dataset.shard(2, 0)) != len(dataset.shard(2, 1))
+        batch = map_fn({"text": ["a", None]})
+        assert isinstance(batch, pa.Table)
+        ids, masks = (column.chunk(0) for column in batch.columns)
+        assert ids.buffers()[1].address == masks.buffers()[1].address
+        return coordinated_map(dataset, map_fn, **kwargs)
+
+    monkeypatch.setattr("halo.data.preprocessed.tokenization.coordinated_map", check_map)
+    result = tokenize_dataset(source, tokenizer, config)
+    expected = [[0, 0, 0, 0, 1]] * 32 + [[0, 1]] * 32
+    assert result[:] == {"input_ids": expected, "attention_mask": [[1] * len(row) for row in expected]}
 
 
 def test_arrow_batch_reuses_both_worker_shards_after_a_cold_map(tmp_path):

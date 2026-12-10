@@ -267,14 +267,18 @@ def tokenize_dataset(
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     num_proc = resolve_map_num_proc(config.num_proc)
-    if config.mode == "text":
-        dataset = byte_balanced_text_view(dataset, tokenizer, config.text_field, config.append_eos, num_proc)
-        # Equal-length selections of the same backing file can take the ordinary sharding path as well.
-        dataset = keyed_by_fingerprint(dataset)
     # Custom and wrapped tokenizers may support only scalar text. A missing field follows the scalar rejection path.
     batched = (
         config.mode == "text" and type(tokenizer) is TokenizersBackend and config.text_field in dataset.column_names
     )
+    # HF may preserve same-named source column types. Inspect the caller's schema before constructing our shard view.
+    arrow_batch = (
+        batched and type(dataset) is Dataset and not {"input_ids", "attention_mask"}.intersection(dataset.column_names)
+    )
+    if config.mode == "text":
+        dataset = byte_balanced_text_view(dataset, tokenizer, config.text_field, config.append_eos, num_proc)
+        # Equal-length selections of the same backing file can take the ordinary sharding path as well.
+        dataset = keyed_by_fingerprint(dataset)
     tokenized = coordinated_map(
         dataset,
         _row_processor(
@@ -282,10 +286,7 @@ def tokenize_dataset(
             tokenizer,
             eos_token_ids,
             batched=batched,
-            # With same-named source columns, HF may preserve the source's types and column order.
-            arrow_batch=batched
-            and type(dataset) is Dataset
-            and not {"input_ids", "attention_mask"}.intersection(dataset.column_names),
+            arrow_batch=arrow_batch,
         ),
         desc=f"tokenizing {split_name}",
         num_proc=num_proc,

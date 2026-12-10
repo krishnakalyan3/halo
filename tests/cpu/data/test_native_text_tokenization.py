@@ -1,10 +1,13 @@
 """The optional native raw-text worker preserves public HF calls, output, ownership and cache behavior."""
 
+import hashlib
 import logging
 import os
 import shutil
+import subprocess
 import sys
-from types import FunctionType, SimpleNamespace
+from pathlib import Path
+from types import CodeType, FunctionType, SimpleNamespace
 from unittest.mock import patch
 
 import multiprocess
@@ -15,7 +18,7 @@ from transformers import TokenizersBackend
 
 from halo import hardware
 from halo.data.pipeline import text_rows
-from halo.data.pipeline.coordinated_map import coordinated_map, scratch_dataset_maps
+from halo.data.pipeline.coordinated_map import _PickledOnceCallable, coordinated_map, scratch_dataset_maps
 from halo.data.pipeline.native_text_source import build, encoder, worker
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset
@@ -215,3 +218,58 @@ def test_warning_installed_module_helper_is_observed_in_the_same_map(monkeypatch
             assert out["input_ids"][:] == [[1, 2, 0, 5], [903, 5], [903, 5], [903, 5]] * 2
     finally:
         log.removeHandler(handler)
+
+
+def test_historical_text_shards_keep_their_hf_fingerprint_and_bytes(tmp_path):
+    # The pre-native text processor's Git blob lets us run its actual historical code under the
+    # current absolute module path. Dill serializes filename and line numbers into HF fingerprints.
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("Historical-source test requires Git")
+    checkout = Path(text_rows.__file__).resolve().parents[3]
+    source = subprocess.run(
+        [git, "-C", str(checkout), "cat-file", "blob", "0df9baf88c2d4306e8be260950816a02679c694e"],
+        capture_output=True,
+    )
+    if source.returncode:
+        pytest.skip("Historical text processor is unavailable in this source distribution")
+    factory = text_rows.build_text_row_processor
+    module = compile(source.stdout, factory.__code__.co_filename, "exec", dont_inherit=True)
+    previous_code = next(
+        obj for obj in module.co_consts if isinstance(obj, CodeType) and obj.co_name == factory.__name__
+    )
+    historical = FunctionType(previous_code, factory.__globals__, factory.__name__, factory.__defaults__)
+    historical.__kwdefaults__ = factory.__kwdefaults__
+    tokenizer = _tokenizer()
+    dataset = Dataset.from_dict({"text": ["a", "ab", "abc", "b", "ab", "abc"]})
+
+    def bake(processor, directory):
+        callback = processor(tokenizer, 128, truncate=False, batched=True, arrow_batch=True)
+        wrapped = _PickledOnceCallable(callback, None, "same-input-and-options")
+        directory.mkdir(exist_ok=True)
+        output = dataset.map(
+            wrapped, batched=True, num_proc=2, remove_columns=["text"], cache_file_name=str(directory / "rows.arrow")
+        )
+        shards = sorted(directory.glob("*.arrow"))
+        assert len(shards) == 2
+        receipts = [
+            (hashlib.sha256(path.read_bytes()).hexdigest(), path.stat().st_ino, path.stat().st_mtime_ns)
+            for path in shards
+        ]
+        return output._fingerprint, receipts, shards
+
+    old_dir = tmp_path / "historical"
+    new_dir = tmp_path / "current"
+    old_fingerprint, old_receipts, old_files = bake(historical, old_dir)
+    new_fingerprint, new_receipts, _ = bake(factory, new_dir)
+    assert old_fingerprint == new_fingerprint
+    assert [record[0] for record in old_receipts] == [record[0] for record in new_receipts]
+    assert bake(factory, old_dir)[:2] == (old_fingerprint, old_receipts)
+    assert bake(historical, new_dir)[:2] == (new_fingerprint, new_receipts)
+
+    old_files[0].unlink()
+    mixed_fingerprint, mixed_receipts, _ = bake(factory, old_dir)
+    assert mixed_fingerprint == old_fingerprint
+    assert mixed_receipts[0][0] == old_receipts[0][0]
+    assert mixed_receipts[1] == old_receipts[1]
+    assert bake(historical, old_dir)[:2] == (old_fingerprint, mixed_receipts)

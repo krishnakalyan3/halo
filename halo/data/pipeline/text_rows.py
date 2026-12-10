@@ -1,9 +1,7 @@
 """Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
 
-import builtins
 import functools
 from collections.abc import Callable
-from types import FunctionType
 from typing import Any
 
 import numpy as np
@@ -301,6 +299,11 @@ def build_text_row_processor(
 
 # The cache key recursively includes the source of process_batch and these helpers. Leave the
 # ordinary map unchanged; a detached worker may specialize only the original raw-ID implementation.
+# Dill includes source positions in the serialized callbacks. Keep these worker-only imports after the existing
+# factory so already-written HF shard fingerprints and metadata stay valid.
+import builtins  # noqa: E402
+from types import FunctionType  # noqa: E402
+
 _TEXT_HELPERS = {
     fn.__name__: (fn, fn.__code__) for fn in (_raw_batch_ids, _finish_text_ids, _raw_text_table, build_rejection_row)
 }

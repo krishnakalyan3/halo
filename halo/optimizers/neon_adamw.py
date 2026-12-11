@@ -50,52 +50,48 @@ def _neon_adamw_kernel(
     v_b = v_ptr + base
 
     if rem >= BLOCK:
-        g = tl.load(g_b + offs, eviction_policy="evict_first").to(tl.float32)
+        g = tl.load(g_b + offs).to(tl.float32)
+        m_raw = tl.load(m_b + offs)
+        v_raw = tl.load(v_b + offs)
+        p_raw = tl.load(p_b + offs)
         if HAS_SCALE:
             scale = tl.load(scale_ptr).to(tl.float32) * extra_scale
             g = g * scale
         elif extra_scale != 1.0:
             g = g * extra_scale
 
-        m_raw = tl.load(m_b + offs, eviction_policy="evict_first")
         m = beta1 * m_raw.to(tl.float32) + (1.0 - beta1) * g
-        tl.store(m_b + offs, m.to(m_raw.dtype), eviction_policy="evict_first")
-
-        v_raw = tl.load(v_b + offs, eviction_policy="evict_first")
         v = beta2 * v_raw.to(tl.float32) + (1.0 - beta2) * (g * g)
-        tl.store(v_b + offs, v.to(v_raw.dtype), eviction_policy="evict_first")
-
-        p_raw = tl.load(p_b + offs, eviction_policy="evict_first")
         p = p_raw.to(tl.float32)
         if HAS_WD:
             p = p * wd_factor
         denom = tl.sqrt(v) * inv_sqrt_bc2 + eps
         p = p - step_size * (m / denom)
-        tl.store(p_b + offs, p.to(p_raw.dtype), eviction_policy="evict_first")
+        tl.store(m_b + offs, m.to(m_raw.dtype))
+        tl.store(v_b + offs, v.to(v_raw.dtype))
+        tl.store(p_b + offs, p.to(p_raw.dtype))
     else:
         mask = offs.to(tl.int64) < rem
-        g = tl.load(g_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+        g = tl.load(g_b + offs, mask=mask, other=0.0).to(tl.float32)
+        m_raw = tl.load(m_b + offs, mask=mask, other=0.0)
+        v_raw = tl.load(v_b + offs, mask=mask, other=0.0)
+        p_raw = tl.load(p_b + offs, mask=mask, other=0.0)
         if HAS_SCALE:
             scale = tl.load(scale_ptr).to(tl.float32) * extra_scale
             g = g * scale
         elif extra_scale != 1.0:
             g = g * extra_scale
 
-        m_raw = tl.load(m_b + offs, mask=mask, other=0.0, eviction_policy="evict_first")
         m = beta1 * m_raw.to(tl.float32) + (1.0 - beta1) * g
-        tl.store(m_b + offs, m.to(m_raw.dtype), mask=mask, eviction_policy="evict_first")
-
-        v_raw = tl.load(v_b + offs, mask=mask, other=0.0, eviction_policy="evict_first")
         v = beta2 * v_raw.to(tl.float32) + (1.0 - beta2) * (g * g)
-        tl.store(v_b + offs, v.to(v_raw.dtype), mask=mask, eviction_policy="evict_first")
-
-        p_raw = tl.load(p_b + offs, mask=mask, other=0.0, eviction_policy="evict_first")
         p = p_raw.to(tl.float32)
         if HAS_WD:
             p = p * wd_factor
         denom = tl.sqrt(v) * inv_sqrt_bc2 + eps
         p = p - step_size * (m / denom)
-        tl.store(p_b + offs, p.to(p_raw.dtype), mask=mask, eviction_policy="evict_first")
+        tl.store(m_b + offs, m.to(m_raw.dtype), mask=mask)
+        tl.store(v_b + offs, v.to(v_raw.dtype), mask=mask)
+        tl.store(p_b + offs, p.to(p_raw.dtype), mask=mask)
 
 
 @triton.jit(do_not_specialize=["n_elements"])
@@ -212,6 +208,8 @@ class NeonFusedAdamW(Optimizer):
             for p in group["params"]:
                 if hasattr(p, "_neon_bf16_grad"):
                     p._neon_bf16_grad = None
+                if p.grad is not None and not isinstance(p.grad, DTensor) and 0 in p.grad.stride():
+                    p.grad = None
         super().zero_grad(set_to_none=set_to_none)
 
     @torch.no_grad()
@@ -355,6 +353,8 @@ class NeonFusedAdamW(Optimizer):
             for p in group["params"]:
                 if getattr(p, "_neon_bf16_grad", None) is not None:
                     p._neon_bf16_grad = None
+                if p.grad is not None and not isinstance(p.grad, DTensor) and 0 in p.grad.stride():
+                    p.grad = None
         global ADAMW_STATES_ALLOCATED
         self._states_allocated = True
         ADAMW_STATES_ALLOCATED = True

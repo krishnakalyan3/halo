@@ -12,7 +12,7 @@ from transformers.activations import ACT2FN
 from halo.distributed.expert_parallel.config import EPConfig
 from halo.kernels.expert_gemm import expert_gemm
 from halo.kernels.fused_glu import GluCombine, fused_glu_enabled, resolve_fused_glu_mul
-from halo.kernels.grouped_mm import GROUPED_MM_SMALL_TILE_DIM
+from halo.kernels.grouped_mm import GROUPED_MM_SMALL_TILE_DIM, grouped_mm_grads
 from halo.kernels.lowp.deepgemm import warm_fp8_wgrad
 from halo.kernels.lowp.frozen_bank import FrozenExpertBank
 from halo.kernels.lowp.spec import LowpSpec
@@ -42,6 +42,22 @@ def _grad_sentinel(weight: torch.Tensor) -> torch.Tensor:
     return scalar.expand_as(weight)
 
 
+_NEON_CACHE_WCAST = True
+
+
+def _stash_bf16_grad(weight: torch.Tensor, grad_output: torch.Tensor) -> None:
+    g = grad_output.detach()
+    existing = getattr(weight, "_neon_bf16_grad", None)
+    if existing is None:
+        if g._base is not None:
+            g = g.clone()
+        weight._neon_bf16_grad = g
+    else:
+        existing.add_(g)
+    if weight.grad is None:
+        weight.grad = _grad_sentinel(weight)
+
+
 class _NeonBF16GradWeightCast(torch.autograd.Function):
     @staticmethod
     def forward(ctx, weight: torch.Tensor, out_dtype: torch.dtype) -> torch.Tensor:
@@ -50,16 +66,35 @@ class _NeonBF16GradWeightCast(torch.autograd.Function):
 
     @staticmethod
     def backward(ctx, grad_output: torch.Tensor):
-        weight = ctx.weight
-        g = grad_output.detach()
-        existing = getattr(weight, "_neon_bf16_grad", None)
-        if existing is None:
-            weight._neon_bf16_grad = g
-        else:
-            existing.add_(g)
-        if weight.grad is None:
-            weight.grad = _grad_sentinel(weight)
+        _stash_bf16_grad(ctx.weight, grad_output)
         return None, None
+
+
+class _NeonFP32WeightGroupedMM(torch.autograd.Function):
+    """Fused FP32->BF16 weight cast + grouped_mm that avoids saving the 512/256 MiB BF16 weight copy for backward.
+    Recasts transiently in backward (~0.3 ms/layer) so selective GC can uncheckpoint all 36 layers without OOM."""
+
+    @staticmethod
+    def forward(ctx, mat_a: torch.Tensor, weight: torch.Tensor, offs: torch.Tensor | None, out_dtype: torch.dtype):
+        offs_i32 = offs.to(torch.int32) if offs is not None else None
+        w_bf16 = weight.to(out_dtype)
+        out = torch.nn.functional.grouped_mm(mat_a, w_bf16, offs=offs_i32)
+        ctx.save_for_backward(mat_a, offs_i32)
+        ctx.weight = weight
+        ctx.out_dtype = out_dtype
+        return out
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        mat_a, offs = ctx.saved_tensors
+        weight = ctx.weight
+        w_bf16 = weight.to(ctx.out_dtype)
+        grad_a, grad_b = grouped_mm_grads(
+            mat_a, w_bf16, grad_output, offs, ctx.needs_input_grad[0], weight.requires_grad
+        )
+        if grad_b is not None:
+            _stash_bf16_grad(weight, grad_b)
+        return grad_a, None, None, None
 
 
 class EPExpertComputeMixin:
@@ -355,6 +390,8 @@ class EPExpertComputeMixin:
             and not self.ep_config.experts_fsdp_managed
             and self.ep_config.expert_replica_group is None
         ):
+            if self._lowp is None and not _NEON_CACHE_WCAST:
+                return _NeonFP32WeightGroupedMM.apply(x, weight, offs, out_dtype)
             w_cast = _NeonBF16GradWeightCast.apply(weight, out_dtype)
         else:
             w_cast = weight.to(out_dtype)

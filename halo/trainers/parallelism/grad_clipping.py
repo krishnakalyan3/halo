@@ -43,7 +43,12 @@ def is_clipping_enabled(max_norm) -> bool:
 
 def local_grad_shards(params) -> list[torch.Tensor]:
     """``_foreach`` ops refuse DTensors and plain tensors together."""
-    return [g.to_local() if isinstance(g, DTensor) else g for g in (p.grad for p in params) if g is not None]
+    out: list[torch.Tensor] = []
+    for p in params:
+        g = p.grad if p.grad is not None else getattr(p, "_neon_bf16_grad", None)
+        if g is not None:
+            out.append(g.to_local() if isinstance(g, DTensor) else g)
+    return out
 
 
 def local_grad_norm_sq(shards: list[torch.Tensor], *, device) -> torch.Tensor:

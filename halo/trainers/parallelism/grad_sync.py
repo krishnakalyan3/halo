@@ -180,8 +180,10 @@ class GradientSyncMixin:
             # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
             # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
             # grads train with.
-            for grad in (param.grad for param in expert_params if param.grad is not None):
-                grad.div_(expert_divisor)
+            for param in expert_params:
+                grad = param.grad if param.grad is not None else getattr(param, "_neon_bf16_grad", None)
+                if grad is not None:
+                    grad.div_(expert_divisor)
             return
 
         if replica_group is not None:
@@ -192,7 +194,9 @@ class GradientSyncMixin:
         else:
             # R==1: the combine already summed every replica, so only the storage-dtype divide remains,
             # and with no collective an expert this rank never touched keeps grad None.
-            expert_grads = [p.grad for p in expert_params if p.grad is not None]
+            expert_grads = [
+                g for p in expert_params if (g := (p.grad if p.grad is not None else getattr(p, "_neon_bf16_grad", None))) is not None
+            ]
             if expert_grads:
                 torch._foreach_div_(expert_grads, expert_divisor)
         # DP-scope AVG, not data_parallel_size: the per-rank loss is mean-normalized.

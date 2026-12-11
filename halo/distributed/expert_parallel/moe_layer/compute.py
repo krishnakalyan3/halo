@@ -28,6 +28,25 @@ logger = logging.getLogger(__name__)
 _WARMUP_TOKENS = 16
 
 
+
+
+class _NeonBF16GradWeightCast(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, weight: torch.Tensor, out_dtype: torch.dtype) -> torch.Tensor:
+        ctx.weight = weight
+        return weight.to(out_dtype)
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        weight = ctx.weight
+        existing = getattr(weight, "_neon_bf16_grad", None)
+        if existing is None:
+            weight._neon_bf16_grad = grad_output
+        else:
+            existing.add_(grad_output)
+        return None, None
+
+
 class EPExpertComputeMixin:
     """Expert compute, mixed into :class:`EPMoELayerBase`, whose construction builds the state annotated here."""
 
@@ -311,7 +330,20 @@ class EPExpertComputeMixin:
         self, x: torch.Tensor, weight_attr: str, offs: torch.Tensor, out_dtype: torch.dtype
     ) -> torch.Tensor:
         """``x @ W[weight_attr]`` over the base weight alone; a layer whose base is no parameter overrides it."""
-        return self._grouped_mm(x, getattr(self, weight_attr).to(out_dtype), offs=offs)
+        weight = getattr(self, weight_attr)
+        if (
+            self.training
+            and weight.requires_grad
+            and weight.dtype == torch.float32
+            and out_dtype == torch.bfloat16
+            and getattr(weight, "_neon_bf16_grad_enabled", False)
+            and not self.ep_config.experts_fsdp_managed
+            and self.ep_config.expert_replica_group is None
+        ):
+            w_cast = _NeonBF16GradWeightCast.apply(weight, out_dtype)
+        else:
+            w_cast = weight.to(out_dtype)
+        return self._grouped_mm(x, w_cast, offs=offs)
 
     def _grouped_mm(
         self,

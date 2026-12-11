@@ -103,6 +103,27 @@ def counts_toward_expert_load() -> bool:
     return torch.is_grad_enabled()
 
 
+_ADAPTIVE_GC_RESERVE_BYTES = 14 * (1024**3)  # Keep >= 14 GiB HBM free for lm_head/CE & allocator headroom.
+_DEVICE_TOTAL_MEM: dict[int, int] = {}
+
+
+def _should_skip_checkpoint() -> bool:
+    """Skip activation checkpointing for this layer when optimizer states are already allocated and HBM has ample
+    headroom. Automatically falls back to full checkpointing on step 0 or under memory pressure (long seq / batch=max)."""
+    if not torch.is_grad_enabled() or not torch.cuda.is_available():
+        return False
+    from halo.optimizers import neon_adamw
+
+    if not neon_adamw.ADAMW_STATES_ALLOCATED:
+        return False
+    dev = torch.cuda.current_device()
+    total = _DEVICE_TOTAL_MEM.get(dev)
+    if total is None:
+        total = torch.cuda.get_device_properties(dev).total_memory
+        _DEVICE_TOTAL_MEM[dev] = total
+    return (total - torch.cuda.memory_allocated(dev)) > _ADAPTIVE_GC_RESERVE_BYTES
+
+
 def scoped_checkpoint_func(inner: Callable) -> Callable:
     """Wrapping the installed function keeps the checkpoint kwargs the model resolved, ``use_reentrant`` above all."""
     if getattr(inner, "_ep_scoped", False):
@@ -110,6 +131,8 @@ def scoped_checkpoint_func(inner: Callable) -> Callable:
 
     @functools.wraps(inner)
     def scoped(function: Callable, *args, **kwargs):
+        if _should_skip_checkpoint():
+            return function(*args, **kwargs)
         scope = RecomputeScope()
 
         def in_scope(*call_args, **call_kwargs):

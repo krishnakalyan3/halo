@@ -176,12 +176,14 @@ class GradientSyncMixin:
         fp32 = ep_cfg.fp32_grad_reduce
 
         if not ep_cfg.sweep_reduces_across_replicas:
-            # One EP group, its router averaged by the in-backward hook: the combine already summed every rank's
-            # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
-            # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
-            # grads train with.
+            opt = getattr(self, "optimizer", None)
+            opt = getattr(opt, "optimizer", opt)
+            if expert_divisor != 1 and opt is not None and hasattr(opt, "defer_expert_divisor"):
+                opt.defer_expert_divisor(expert_params, expert_divisor)
+                self._deferred_expert_divisor = float(expert_divisor)
+                return
             for param in expert_params:
-                grad = param.grad if param.grad is not None else getattr(param, "_neon_bf16_grad", None)
+                grad = getattr(param, "_neon_bf16_grad", None); grad = grad if grad is not None else param.grad
                 if grad is not None:
                     grad.div_(expert_divisor)
             return
@@ -195,7 +197,7 @@ class GradientSyncMixin:
             # R==1: the combine already summed every replica, so only the storage-dtype divide remains,
             # and with no collective an expert this rank never touched keeps grad None.
             expert_grads = [
-                g for p in expert_params if (g := (p.grad if p.grad is not None else getattr(p, "_neon_bf16_grad", None))) is not None
+                g for p in expert_params if (g := (getattr(p, "_neon_bf16_grad", None) if getattr(p, "_neon_bf16_grad", None) is not None else p.grad)) is not None
             ]
             if expert_grads:
                 torch._foreach_div_(expert_grads, expert_divisor)

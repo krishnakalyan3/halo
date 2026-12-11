@@ -19,7 +19,7 @@ _NORM_CTAS = 1184
 ADAMW_STATES_ALLOCATED = False
 
 
-@triton.jit(do_not_specialize=["n_elements", "beta1", "beta2", "eps", "wd_factor", "step_size", "inv_sqrt_bc2"])
+@triton.jit(do_not_specialize=["n_elements", "beta1", "beta2", "eps", "wd_factor", "step_size", "inv_sqrt_bc2", "extra_scale"])
 def _neon_adamw_kernel(
     p_ptr,
     g_ptr,
@@ -33,6 +33,7 @@ def _neon_adamw_kernel(
     wd_factor,
     step_size,
     inv_sqrt_bc2,
+    extra_scale,
     HAS_SCALE: tl.constexpr,
     HAS_WD: tl.constexpr,
     BLOCK: tl.constexpr,
@@ -51,8 +52,10 @@ def _neon_adamw_kernel(
     if rem >= BLOCK:
         g = tl.load(g_b + offs, eviction_policy="evict_first").to(tl.float32)
         if HAS_SCALE:
-            scale = tl.load(scale_ptr).to(tl.float32)
+            scale = tl.load(scale_ptr).to(tl.float32) * extra_scale
             g = g * scale
+        elif extra_scale != 1.0:
+            g = g * extra_scale
 
         m_raw = tl.load(m_b + offs, eviction_policy="evict_first")
         m = beta1 * m_raw.to(tl.float32) + (1.0 - beta1) * g
@@ -73,8 +76,10 @@ def _neon_adamw_kernel(
         mask = offs.to(tl.int64) < rem
         g = tl.load(g_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
         if HAS_SCALE:
-            scale = tl.load(scale_ptr).to(tl.float32)
+            scale = tl.load(scale_ptr).to(tl.float32) * extra_scale
             g = g * scale
+        elif extra_scale != 1.0:
+            g = g * extra_scale
 
         m_raw = tl.load(m_b + offs, mask=mask, other=0.0, eviction_policy="evict_first")
         m = beta1 * m_raw.to(tl.float32) + (1.0 - beta1) * g
@@ -179,7 +184,10 @@ class NeonFusedAdamW(Optimizer):
         defaults = dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
         super().__init__(params, defaults)
         self._grad_scale: Tensor | None = None
+        self._expert_divisor: float = 1.0
+        self._expert_divisor_ids: set[int] = set()
         self._states_allocated = False
+        self._step_ints: dict[int, int] = {}
         for group in self.param_groups:
             for p in group["params"]:
                 if p.dtype == torch.float32 and not isinstance(p, DTensor):
@@ -188,8 +196,18 @@ class NeonFusedAdamW(Optimizer):
     def defer_grad_scale(self, scale: Tensor) -> None:
         self._grad_scale = scale.detach().to(dtype=torch.float32).reshape(())
 
+    def defer_expert_divisor(self, params, divisor: float) -> None:
+        self._expert_divisor = float(divisor)
+        self._expert_divisor_ids = {id(p) for p in params}
+
+    def load_state_dict(self, state_dict: dict[str, Any]) -> None:
+        self._step_ints.clear()
+        super().load_state_dict(state_dict)
+
     def zero_grad(self, set_to_none: bool = True) -> None:
         self._grad_scale = None
+        self._expert_divisor = 1.0
+        self._expert_divisor_ids.clear()
         for group in self.param_groups:
             for p in group["params"]:
                 if hasattr(p, "_neon_bf16_grad"):
@@ -205,6 +223,10 @@ class NeonFusedAdamW(Optimizer):
 
         grad_scale = self._grad_scale
         self._grad_scale = None
+        exp_div = self._expert_divisor
+        exp_div_ids = self._expert_divisor_ids
+        self._expert_divisor = 1.0
+        self._expert_divisor_ids = set()
 
         for group in self.param_groups:
             lr = float(group["lr"])
@@ -220,9 +242,8 @@ class NeonFusedAdamW(Optimizer):
             small_steps: list[Tensor] = []
 
             for p in group["params"]:
-                grad = p.grad
-                if grad is None:
-                    grad = getattr(p, "_neon_bf16_grad", None)
+                bf16_grad = getattr(p, "_neon_bf16_grad", None)
+                grad = bf16_grad if bf16_grad is not None else p.grad
                 if grad is None:
                     continue
                 p_local = p.to_local() if isinstance(p, DTensor) else p
@@ -250,10 +271,12 @@ class NeonFusedAdamW(Optimizer):
                     and exp_avg_sq.is_contiguous()
                     and n >= _LARGE_TENSOR_NUMEL
                 ):
-                    if "_step_int" not in state:
-                        state["_step_int"] = int(state["step"].item())
-                    step_int = state["_step_int"] + 1
-                    state["_step_int"] = step_int
+                    pid_key = id(p)
+                    step_int = self._step_ints.get(pid_key)
+                    if step_int is None:
+                        step_int = int(state["step"].item())
+                    step_int += 1
+                    self._step_ints[pid_key] = step_int
                     large_steps.append(state["step"])
 
                     bc1 = 1.0 - beta1**step_int
@@ -262,6 +285,7 @@ class NeonFusedAdamW(Optimizer):
                     inv_sqrt_bc2 = 1.0 / math.sqrt(bc2)
                     wd_factor = 1.0 - lr * wd
                     grid = (triton.cdiv(n, _ADAMW_BLOCK),)
+                    extra_scale = (1.0 / exp_div) if (exp_div != 1.0 and id(p) in exp_div_ids) else 1.0
                     scale_arg = grad_scale if grad_scale is not None else p_local
                     _neon_adamw_kernel[grid](
                         p_local,
@@ -276,12 +300,15 @@ class NeonFusedAdamW(Optimizer):
                         wd_factor,
                         step_size,
                         inv_sqrt_bc2,
+                        extra_scale,
                         HAS_SCALE=grad_scale is not None,
                         HAS_WD=(wd != 0.0),
                         BLOCK=_ADAMW_BLOCK,
                         num_warps=8,
                     )
                 else:
+                    if exp_div != 1.0 and id(p) in exp_div_ids:
+                        g_local = g_local / exp_div
                     if g_local.dtype != p_local.dtype:
                         g_local = g_local.to(p_local.dtype)
                     small_params.append(p_local)
@@ -324,6 +351,10 @@ class NeonFusedAdamW(Optimizer):
                         found_inf=None,
                     )
 
+        for group in self.param_groups:
+            for p in group["params"]:
+                if getattr(p, "_neon_bf16_grad", None) is not None:
+                    p._neon_bf16_grad = None
         global ADAMW_STATES_ALLOCATED
         self._states_allocated = True
         ADAMW_STATES_ALLOCATED = True

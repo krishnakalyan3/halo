@@ -103,35 +103,69 @@ def counts_toward_expert_load() -> bool:
     return torch.is_grad_enabled()
 
 
-_ADAPTIVE_GC_RESERVE_BYTES = 14 * (1024**3)  # Keep >= 14 GiB HBM free for lm_head/CE & allocator headroom.
-_DEVICE_TOTAL_MEM: dict[int, int] = {}
+class _LockstepAdaptiveGC:
+    """Rank-lockstep, memory-budgeted selective activation checkpointing.
+
+    Waits until optimizer states exist, then computes a single ``num_skip`` across all ranks via
+    ``dist.all_reduce(..., MIN)`` using ``mem_get_info()`` + allocator free pool and a token-scaled reserve.
+    Recomputes only when ``(batch_size, seq_len)`` changes, guaranteeing identical checkpoint decisions on every rank.
+    """
+
+    def __init__(self, num_layers: int):
+        self.num_layers = max(1, num_layers)
+        self.layer_cursor = 0
+        self.cached_shape: tuple[int, int] | None = None
+        self.num_skip = 0
+
+    def _compute_num_skip(self, batch_size: int, seq_len: int) -> int:
+        dev = torch.cuda.current_device()
+        os_free, _total = torch.cuda.mem_get_info(dev)
+        alloc_free = max(0, torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev))
+        usable_free = os_free + alloc_free
+        if torch.distributed.is_available() and torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1:
+            t = torch.tensor([usable_free], device=dev, dtype=torch.int64)
+            torch.distributed.all_reduce(t, op=torch.distributed.ReduceOp.MIN)
+            usable_free = int(t.item())
+        tokens = max(1, batch_size * seq_len)
+        # Base 16 GiB reserve + 512 KiB/token for lm_head/CE logits+grads & allocator fragmentation.
+        reserve = 16 * (1024**3) + tokens * (512 * 1024)
+        # Empirical Mistral4 layer activation + saved BF16 expert copy: 768 MiB fixed + 270 KiB/token.
+        per_layer = 768 * (1024**2) + tokens * (270 * 1024)
+        budget = usable_free - reserve
+        if budget <= 0:
+            return 0
+        return min(self.num_layers, int(budget // per_layer))
+
+    def should_skip(self, args: tuple) -> bool:
+        if not torch.is_grad_enabled() or not torch.cuda.is_available():
+            return False
+        from halo.optimizers import neon_adamw
+
+        if not neon_adamw.ADAMW_STATES_ALLOCATED:
+            return False
+
+        idx = self.layer_cursor
+        self.layer_cursor = (idx + 1) % self.num_layers
+        if idx == 0:
+            shape = (1, 2048)
+            for a in args:
+                if isinstance(a, torch.Tensor) and a.ndim >= 2:
+                    shape = (int(a.shape[0]), int(a.shape[1]))
+                    break
+            if shape != self.cached_shape:
+                self.num_skip = self._compute_num_skip(shape[0], shape[1])
+                self.cached_shape = shape
+        return idx < self.num_skip
 
 
-def _should_skip_checkpoint() -> bool:
-    """Skip activation checkpointing for this layer when optimizer states are already allocated and HBM has ample
-    headroom. Automatically falls back to full checkpointing on step 0 or under memory pressure (long seq / batch=max)."""
-    if not torch.is_grad_enabled() or not torch.cuda.is_available():
-        return False
-    from halo.optimizers import neon_adamw
-
-    if not neon_adamw.ADAMW_STATES_ALLOCATED:
-        return False
-    dev = torch.cuda.current_device()
-    total = _DEVICE_TOTAL_MEM.get(dev)
-    if total is None:
-        total = torch.cuda.get_device_properties(dev).total_memory
-        _DEVICE_TOTAL_MEM[dev] = total
-    return (total - torch.cuda.memory_allocated(dev)) > _ADAPTIVE_GC_RESERVE_BYTES
-
-
-def scoped_checkpoint_func(inner: Callable) -> Callable:
+def scoped_checkpoint_func(inner: Callable, controller: _LockstepAdaptiveGC | None = None) -> Callable:
     """Wrapping the installed function keeps the checkpoint kwargs the model resolved, ``use_reentrant`` above all."""
     if getattr(inner, "_ep_scoped", False):
         return inner
 
     @functools.wraps(inner)
     def scoped(function: Callable, *args, **kwargs):
-        if _should_skip_checkpoint():
+        if controller is not None and controller.should_skip(args):
             return function(*args, **kwargs)
         scope = RecomputeScope()
 
@@ -148,14 +182,11 @@ def scoped_checkpoint_func(inner: Callable) -> Callable:
 def install_recompute_scopes(model) -> int:
     """Run after the model's own ``gradient_checkpointing_enable``. Returns the checkpoint functions now scoped,
     already-scoped ones included, so a caller re-enabling GC can tell scopes in place from no checkpoint function."""
-    installed = 0
-    for module in model.modules():
-        inner = getattr(module, "_gradient_checkpointing_func", None)
-        if inner is None:
-            continue
-        module._gradient_checkpointing_func = scoped_checkpoint_func(inner)
-        installed += 1
-    return installed
+    targets = [m for m in model.modules() if getattr(m, "_gradient_checkpointing_func", None) is not None]
+    controller = _LockstepAdaptiveGC(len(targets)) if targets else None
+    for module in targets:
+        module._gradient_checkpointing_func = scoped_checkpoint_func(module._gradient_checkpointing_func, controller)
+    return len(targets)
 
 
 def _split_enable_kwargs(

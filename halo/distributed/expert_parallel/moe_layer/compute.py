@@ -30,6 +30,18 @@ _WARMUP_TOKENS = 16
 
 
 
+_SENTINEL_SCALARS: dict[tuple[torch.device, torch.dtype], torch.Tensor] = {}
+
+
+def _grad_sentinel(weight: torch.Tensor) -> torch.Tensor:
+    key = (weight.device, weight.dtype)
+    scalar = _SENTINEL_SCALARS.get(key)
+    if scalar is None:
+        scalar = torch.zeros((), device=weight.device, dtype=weight.dtype)
+        _SENTINEL_SCALARS[key] = scalar
+    return scalar.expand_as(weight)
+
+
 class _NeonBF16GradWeightCast(torch.autograd.Function):
     @staticmethod
     def forward(ctx, weight: torch.Tensor, out_dtype: torch.dtype) -> torch.Tensor:
@@ -39,11 +51,14 @@ class _NeonBF16GradWeightCast(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad_output: torch.Tensor):
         weight = ctx.weight
+        g = grad_output.detach()
         existing = getattr(weight, "_neon_bf16_grad", None)
         if existing is None:
-            weight._neon_bf16_grad = grad_output
+            weight._neon_bf16_grad = g
         else:
-            existing.add_(grad_output)
+            existing.add_(g)
+        if weight.grad is None:
+            weight.grad = _grad_sentinel(weight)
         return None, None
 
 

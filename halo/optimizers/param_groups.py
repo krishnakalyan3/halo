@@ -11,6 +11,7 @@ import torch
 from torch.distributed.tensor import DTensor
 from torch.nn import Parameter
 
+from halo.optimizers.neon_adamw import NeonFusedAdamW
 from halo.runtime.ranks import is_global_main_process
 
 logger = logging.getLogger(__name__)
@@ -77,7 +78,10 @@ def build_tensor_type_grouped_optimizer(
             f"{sorted(coupled)}, which the tensor-type-grouped split cannot forward — pick a "
             f"plain optimizer for fp32_non_ep_params."
         )
-    optimizer = optimizer_cls(grouped, **optimizer_kwargs)
+    if fused and optimizer_cls is torch.optim.AdamW and not optimizer_kwargs.get("amsgrad", False):
+        optimizer = NeonFusedAdamW(grouped, **optimizer_kwargs)
+    else:
+        optimizer = optimizer_cls(grouped, **optimizer_kwargs)
 
     if is_global_main_process():
         for (wd, dtype, is_dt), params in groups.items():

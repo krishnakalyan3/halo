@@ -163,11 +163,19 @@ class _LockstepAdaptiveGC:
                 if isinstance(a, torch.Tensor) and a.ndim >= 2:
                     shape = (int(a.shape[0]), int(a.shape[1]))
                     break
-            if shape != self.cached_shape:
-                self.num_skip, self.num_cache_wcast = self._compute_tiers(shape[0], shape[1])
+            changed = 1 if shape != self.cached_shape else 0
+            if torch.distributed.is_available() and torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1:
+                flag = torch.tensor([changed, shape[0] * shape[1]], device=torch.cuda.current_device(), dtype=torch.int64)
+                torch.distributed.all_reduce(flag, op=torch.distributed.ReduceOp.MAX)
+                changed = int(flag[0].item())
+                max_tokens = int(flag[1].item())
+            else:
+                max_tokens = shape[0] * shape[1]
+            if changed:
+                self.num_skip, self.num_cache_wcast = self._compute_tiers(1, max_tokens)
                 self.cached_shape = shape
         skip = 0 <= rel_idx < self.num_skip
-        cache_wcast = (0 <= rel_idx < self.num_cache_wcast) if skip else True
+        cache_wcast = (0 <= rel_idx < self.num_cache_wcast) if skip else False
         return skip, cache_wcast
 
 
@@ -185,12 +193,11 @@ def scoped_checkpoint_func(
             if skip:
                 from halo.distributed.expert_parallel.moe_layer import compute as ep_compute
 
-                prev = ep_compute._NEON_CACHE_WCAST
-                ep_compute._NEON_CACHE_WCAST = cache_wcast
+                tok = ep_compute._NEON_CACHE_WCAST.set(cache_wcast)
                 try:
                     return function(*args, **kwargs)
                 finally:
-                    ep_compute._NEON_CACHE_WCAST = prev
+                    ep_compute._NEON_CACHE_WCAST.reset(tok)
         scope = RecomputeScope()
 
         def in_scope(*call_args, **call_kwargs):

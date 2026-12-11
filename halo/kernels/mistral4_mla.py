@@ -9,10 +9,28 @@ import torch
 import triton
 import triton.language as tl
 
+import torch.nn.functional as F
+
 try:
     from flash_attn import flash_attn_func as _flash_attn_func
+    from flash_attn import flash_attn_varlen_func as _flash_attn_varlen_func
 except Exception:
     _flash_attn_func = None
+    _flash_attn_varlen_func = None
+
+_MONO_CACHE: tuple[int, int, tuple[int, ...], bool] | None = None
+
+
+def _is_monotonic_pos_ids(position_ids: torch.Tensor | None) -> bool:
+    global _MONO_CACHE
+    if position_ids is None or position_ids.ndim < 2 or position_ids.shape[-1] <= 1:
+        return True
+    key = (position_ids.data_ptr(), position_ids._version, tuple(position_ids.shape))
+    if _MONO_CACHE is not None and _MONO_CACHE[:3] == key:
+        return _MONO_CACHE[3]
+    mono = bool((position_ids[..., 1:] > position_ids[..., :-1]).all().item())
+    _MONO_CACHE = (*key, mono)
+    return mono
 
 
 # ---------------------------------------------------------------------------
@@ -601,6 +619,110 @@ def fused_mla_kv_rope_expand_bshd(
     return _FusedMLAKVRoPEExpandBSHD.apply(kv_proj_out, k_rot, cos, sin, num_heads, nope_dim, rope_dim, v_dim)
 
 
+
+# ---------------------------------------------------------------------------
+# Hybrid Native / Single-Kernel Triton Mistral4RMSNorm (Llama-mode FP32 var)
+# ---------------------------------------------------------------------------
+
+@triton.jit
+def _neon_rmsnorm_fwd_kernel(x_ptr, w_ptr, y_ptr, rstd_ptr, eps, N: tl.constexpr):
+    row = tl.program_id(0).to(tl.int64)
+    offs = tl.arange(0, N)
+    x = tl.load(x_ptr + row * N + offs).to(tl.float32)
+    w = tl.load(w_ptr + offs).to(tl.float32)
+    var = tl.sum(x * x, axis=0) / N
+    rstd = tl.rsqrt(var + eps)
+    tl.store(rstd_ptr + row, rstd)
+    y = (x * rstd).to(x_ptr.dtype.element_ty).to(tl.float32) * w
+    tl.store(y_ptr + row * N + offs, y.to(y_ptr.dtype.element_ty))
+
+
+@triton.jit
+def _neon_rmsnorm_bwd_kernel(dy_ptr, x_ptr, w_ptr, rstd_ptr, dx_ptr, dw_part_ptr, rows, N: tl.constexpr):
+    pid = tl.program_id(0).to(tl.int64)
+    grid = tl.num_programs(0).to(tl.int64)
+    offs = tl.arange(0, N)
+    w = tl.load(w_ptr + offs).to(tl.float32)
+    dw_acc = tl.zeros((N,), dtype=tl.float32)
+    row = pid
+    while row < rows:
+        base = row * N
+        x = tl.load(x_ptr + base + offs).to(tl.float32)
+        dy = tl.load(dy_ptr + base + offs).to(tl.float32)
+        rstd = tl.load(rstd_ptr + row)
+        x_norm_lowp = (x * rstd).to(x_ptr.dtype.element_ty).to(tl.float32)
+        dw_acc += dy * x_norm_lowp
+        m = dy * w
+        c = tl.sum(m * x, axis=0) * (rstd * rstd / N)
+        dx = rstd * (m - x * c)
+        tl.store(dx_ptr + base + offs, dx.to(dx_ptr.dtype.element_ty))
+        row += grid
+    tl.store(dw_part_ptr + pid * N + offs, dw_acc)
+
+
+class _NeonTritonRMSNorm(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, w: torch.Tensor, eps: float):
+        orig_shape = x.shape
+        x2d = x.reshape(-1, orig_shape[-1]).contiguous()
+        rows, N = x2d.shape
+        y = torch.empty_like(x2d)
+        rstd = torch.empty((rows,), device=x.device, dtype=torch.float32)
+        _neon_rmsnorm_fwd_kernel[(rows,)](x2d, w, y, rstd, eps, N=N, num_warps=8)
+        ctx.save_for_backward(x2d, w, rstd)
+        ctx.orig_shape = orig_shape
+        return y.view(orig_shape)
+
+    @staticmethod
+    def backward(ctx, dy: torch.Tensor):
+        x2d, w, rstd = ctx.saved_tensors
+        rows, N = x2d.shape
+        dy2d = dy.reshape(-1, N).contiguous()
+        dx = torch.empty_like(x2d)
+        ctas = min(rows, 148)
+        dw_part = torch.empty((ctas, N), device=x2d.device, dtype=torch.float32)
+        _neon_rmsnorm_bwd_kernel[(ctas,)](dy2d, x2d, w, rstd, dx, dw_part, rows, N=N, num_warps=8)
+        dw = dw_part.sum(dim=0).to(w.dtype)
+        return dx.view(ctx.orig_shape), dw, None
+
+
+def patch_mistral4_rmsnorm(model: torch.nn.Module) -> int:
+    """Patch ``Mistral4RMSNorm`` modules with hybrid native F.rms_norm (<=2048 rows) / single-kernel Triton (>2048 rows)."""
+    try:
+        from transformers.models.mistral4 import modeling_mistral4 as mm4
+    except Exception:
+        return 0
+
+    patched = 0
+    for mod in model.modules():
+        if not isinstance(mod, mm4.Mistral4RMSNorm) or getattr(mod, "_neon_rmsnorm_patched", False):
+            continue
+        orig_fwd = mod.forward
+
+        def _make_norm_fwd(orig_fn):
+            def _neon_norm_forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+                if (
+                    not hidden_states.is_cuda
+                    or hidden_states.dtype not in (torch.bfloat16, torch.float16)
+                    or self.weight.dtype != hidden_states.dtype
+                ):
+                    return orig_fn(hidden_states)
+                N = hidden_states.shape[-1]
+                rows = hidden_states.numel() // N
+                if rows > 2048 and N in (256, 1024, 4096) and self.weight.is_contiguous():
+                    return _NeonTritonRMSNorm.apply(hidden_states, self.weight, self.variance_epsilon)
+                return self.weight * F.rms_norm(
+                    hidden_states.float(), (N,), None, self.variance_epsilon
+                ).to(hidden_states.dtype)
+
+            return _neon_norm_forward
+
+        mod.forward = _make_norm_fwd(orig_fwd).__get__(mod, type(mod))
+        mod._neon_rmsnorm_patched = True
+        patched += 1
+    return patched
+
+
 def patch_mistral4_attention(model: torch.nn.Module) -> int:
     """Patch ``Mistral4Attention`` modules in ``model`` with fused Triton MLA RoPE + Llama4 Q-scale + zero-copy FA2."""
     try:
@@ -658,14 +780,32 @@ def patch_mistral4_attention(model: torch.nn.Module) -> int:
                 beta = rope_params.get("llama_4_scaling_beta")
                 orig_max_pos = rope_params.get("original_max_position_embeddings")
 
+                cu_q = kwargs.get("cu_seq_lens_q")
+                cu_k = kwargs.get("cu_seq_lens_k")
+                max_q = kwargs.get("max_length_q")
+                max_k = kwargs.get("max_length_k")
+                is_varlen = (
+                    cu_q is not None
+                    and cu_k is not None
+                    and max_q is not None
+                    and max_k is not None
+                    and _flash_attn_varlen_func is not None
+                )
+                is_dense = (
+                    cu_q is None
+                    and cu_k is None
+                    and _flash_attn_func is not None
+                    and _is_monotonic_pos_ids(position_ids)
+                )
+                attn_iface_ok = type(mm4.ALL_ATTENTION_FUNCTIONS).__name__ == "AttentionInterface"
                 can_direct_fa2 = (
-                    _flash_attn_func is not None
+                    (is_varlen or is_dense)
                     and attention_mask is None
+                    and hidden_states.dtype in (torch.bfloat16, torch.float16)
                     and self.config._attn_implementation == "flash_attention_2"
                     and getattr(self, "sliding_window", None) is None
-                    and kwargs.get("cu_seq_lens_q") is None
-                    and kwargs.get("cu_seq_lens_k") is None
                     and not kwargs.get("output_attentions", False)
+                    and attn_iface_ok
                     and self.v_head_dim == 128
                 )
 
@@ -680,14 +820,28 @@ def patch_mistral4_attention(model: torch.nn.Module) -> int:
                         self.qk_nope_head_dim, self.qk_rope_head_dim, self.v_head_dim,
                     )
                     dropout_p = 0.0 if not self.training else self.attention_dropout
-                    attn_output = _flash_attn_func(
-                        query_states,
-                        key_states,
-                        value_states,
-                        dropout_p=dropout_p,
-                        softmax_scale=self.scaling,
-                        causal=True,
-                    )
+                    if is_varlen:
+                        attn_output = _flash_attn_varlen_func(
+                            query_states.reshape(-1, num_heads, self.qk_head_dim),
+                            key_states.reshape(-1, num_heads, self.qk_head_dim),
+                            value_states.reshape(-1, num_heads, self.v_head_dim),
+                            cu_q,
+                            cu_k,
+                            int(max_q),
+                            int(max_k),
+                            dropout_p=dropout_p,
+                            softmax_scale=self.scaling,
+                            causal=True,
+                        )
+                    else:
+                        attn_output = _flash_attn_func(
+                            query_states,
+                            key_states,
+                            value_states,
+                            dropout_p=dropout_p,
+                            softmax_scale=self.scaling,
+                            causal=True,
+                        )
                     attn_weights = None
                 else:
                     k_pass_4d = kv_pass.view(batch_size, 1, seq_length, self.kv_lora_rank)
@@ -722,4 +876,5 @@ def patch_mistral4_attention(model: torch.nn.Module) -> int:
         mod.forward = _make_forward(orig_forward).__get__(mod, type(mod))
         mod._neon_mla_patched = True
         patched += 1
+    patch_mistral4_rmsnorm(model)
     return patched

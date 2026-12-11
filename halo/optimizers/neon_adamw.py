@@ -25,6 +25,7 @@ def _neon_adamw_kernel(
     g_ptr,
     m_ptr,
     v_ptr,
+    sh_ptr,
     scale_ptr,
     n_elements,
     beta1,
@@ -36,6 +37,7 @@ def _neon_adamw_kernel(
     extra_scale,
     HAS_SCALE: tl.constexpr,
     HAS_WD: tl.constexpr,
+    HAS_SHADOW: tl.constexpr,
     BLOCK: tl.constexpr,
 ):
     pid = tl.program_id(0).to(tl.int64)
@@ -70,6 +72,8 @@ def _neon_adamw_kernel(
         tl.store(m_b + offs, m.to(m_raw.dtype))
         tl.store(v_b + offs, v.to(v_raw.dtype))
         tl.store(p_b + offs, p.to(p_raw.dtype))
+        if HAS_SHADOW:
+            tl.store(sh_ptr + base + offs, p.to(tl.bfloat16))
     else:
         mask = offs.to(tl.int64) < rem
         g = tl.load(g_b + offs, mask=mask, other=0.0).to(tl.float32)
@@ -92,6 +96,8 @@ def _neon_adamw_kernel(
         tl.store(m_b + offs, m.to(m_raw.dtype), mask=mask)
         tl.store(v_b + offs, v.to(v_raw.dtype), mask=mask)
         tl.store(p_b + offs, p.to(p_raw.dtype), mask=mask)
+        if HAS_SHADOW:
+            tl.store(sh_ptr + base + offs, p.to(tl.bfloat16), mask=mask)
 
 
 @triton.jit(do_not_specialize=["n_elements"])
@@ -198,6 +204,10 @@ class NeonFusedAdamW(Optimizer):
 
     def load_state_dict(self, state_dict: dict[str, Any]) -> None:
         self._step_ints.clear()
+        for group in self.param_groups:
+            for p in group["params"]:
+                if hasattr(p, "_neon_bf16_shadow"):
+                    p._neon_bf16_shadow = None
         super().load_state_dict(state_dict)
 
     def zero_grad(self, set_to_none: bool = True) -> None:
@@ -285,11 +295,21 @@ class NeonFusedAdamW(Optimizer):
                     grid = (triton.cdiv(n, _ADAMW_BLOCK),)
                     extra_scale = (1.0 / exp_div) if (exp_div != 1.0 and id(p) in exp_div_ids) else 1.0
                     scale_arg = grad_scale if grad_scale is not None else p_local
+                    shadow = getattr(p, "_neon_bf16_shadow", None)
+                    has_shadow = (
+                        shadow is not None
+                        and shadow.is_cuda
+                        and shadow.dtype == torch.bfloat16
+                        and shadow.is_contiguous()
+                        and shadow.numel() == n
+                    )
+                    sh_arg = shadow if has_shadow else g_local
                     _neon_adamw_kernel[grid](
                         p_local,
                         g_local,
                         exp_avg,
                         exp_avg_sq,
+                        sh_arg,
                         scale_arg,
                         n,
                         beta1,
@@ -301,6 +321,7 @@ class NeonFusedAdamW(Optimizer):
                         extra_scale,
                         HAS_SCALE=grad_scale is not None,
                         HAS_WD=(wd != 0.0),
+                        HAS_SHADOW=has_shadow,
                         BLOCK=_ADAMW_BLOCK,
                         num_warps=8,
                     )

@@ -78,7 +78,13 @@ def build_tensor_type_grouped_optimizer(
             f"{sorted(coupled)}, which the tensor-type-grouped split cannot forward — pick a "
             f"plain optimizer for fp32_non_ep_params."
         )
-    if fused and optimizer_cls is torch.optim.AdamW and not optimizer_kwargs.get("amsgrad", False):
+    if (
+        fused
+        and optimizer_cls is torch.optim.AdamW
+        and not optimizer_kwargs.get("amsgrad", False)
+        and not optimizer_kwargs.get("maximize", False)
+        and not optimizer_kwargs.get("differentiable", False)
+    ):
         optimizer = NeonFusedAdamW(grouped, **optimizer_kwargs)
     else:
         optimizer = optimizer_cls(grouped, **optimizer_kwargs)

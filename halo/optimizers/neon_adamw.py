@@ -13,8 +13,7 @@ from torch.distributed.tensor import DTensor
 from torch.optim import Optimizer
 
 _LARGE_TENSOR_NUMEL = 1_048_576
-_INT32_MAX = 2_147_483_647
-_ADAMW_BLOCK = 1024
+_ADAMW_BLOCK = 2048
 _NORM_BLOCK = 1024
 
 
@@ -36,29 +35,58 @@ def _neon_adamw_fp32_kernel(
     HAS_WD: tl.constexpr,
     BLOCK: tl.constexpr,
 ):
-    pid = tl.program_id(0)
-    offs = pid * BLOCK + tl.arange(0, BLOCK)
-    mask = offs < n_elements
+    pid = tl.program_id(0).to(tl.int64)
+    base = pid * BLOCK
+    n_i64 = n_elements.to(tl.int64)
+    rem = n_i64 - base
+    offs = tl.arange(0, BLOCK)
 
-    g = tl.load(g_ptr + offs, mask=mask, other=0.0).to(tl.float32)
-    if HAS_SCALE:
-        scale = tl.load(scale_ptr).to(tl.float32)
-        g = g * scale
+    p_b = p_ptr + base
+    g_b = g_ptr + base
+    m_b = m_ptr + base
+    v_b = v_ptr + base
 
-    m = tl.load(m_ptr + offs, mask=mask, other=0.0).to(tl.float32)
-    m = beta1 * m + (1.0 - beta1) * g
-    tl.store(m_ptr + offs, m, mask=mask)
+    if rem >= BLOCK:
+        g = tl.load(g_b + offs, eviction_policy="evict_first").to(tl.float32)
+        if HAS_SCALE:
+            scale = tl.load(scale_ptr).to(tl.float32)
+            g = g * scale
 
-    v = tl.load(v_ptr + offs, mask=mask, other=0.0).to(tl.float32)
-    v = beta2 * v + (1.0 - beta2) * (g * g)
-    tl.store(v_ptr + offs, v, mask=mask)
+        m = tl.load(m_b + offs, eviction_policy="evict_first").to(tl.float32)
+        m = beta1 * m + (1.0 - beta1) * g
+        tl.store(m_b + offs, m, eviction_policy="evict_first")
 
-    p = tl.load(p_ptr + offs, mask=mask, other=0.0).to(tl.float32)
-    if HAS_WD:
-        p = p * wd_factor
-    denom = tl.sqrt(v) * inv_sqrt_bc2 + eps
-    p = p - step_size * (m / denom)
-    tl.store(p_ptr + offs, p, mask=mask)
+        v = tl.load(v_b + offs, eviction_policy="evict_first").to(tl.float32)
+        v = beta2 * v + (1.0 - beta2) * (g * g)
+        tl.store(v_b + offs, v, eviction_policy="evict_first")
+
+        p = tl.load(p_b + offs, eviction_policy="evict_first").to(tl.float32)
+        if HAS_WD:
+            p = p * wd_factor
+        denom = tl.sqrt(v) * inv_sqrt_bc2 + eps
+        p = p - step_size * (m / denom)
+        tl.store(p_b + offs, p, eviction_policy="evict_first")
+    else:
+        mask = offs.to(tl.int64) < rem
+        g = tl.load(g_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+        if HAS_SCALE:
+            scale = tl.load(scale_ptr).to(tl.float32)
+            g = g * scale
+
+        m = tl.load(m_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+        m = beta1 * m + (1.0 - beta1) * g
+        tl.store(m_b + offs, m, mask=mask, eviction_policy="evict_first")
+
+        v = tl.load(v_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+        v = beta2 * v + (1.0 - beta2) * (g * g)
+        tl.store(v_b + offs, v, mask=mask, eviction_policy="evict_first")
+
+        p = tl.load(p_b + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+        if HAS_WD:
+            p = p * wd_factor
+        denom = tl.sqrt(v) * inv_sqrt_bc2 + eps
+        p = p - step_size * (m / denom)
+        tl.store(p_b + offs, p, mask=mask, eviction_policy="evict_first")
 
 
 @triton.jit(do_not_specialize=["n_elements"])
@@ -69,16 +97,23 @@ def _neon_l2_norm_sq_kernel(
     BLOCK: tl.constexpr,
     STRIDE_BLOCKS: tl.constexpr,
 ):
-    pid = tl.program_id(0)
-    grid = tl.num_programs(0)
+    pid = tl.program_id(0).to(tl.int64)
+    grid = tl.num_programs(0).to(tl.int64)
+    n_i64 = n_elements.to(tl.int64)
     acc = tl.zeros((BLOCK,), dtype=tl.float32)
-    offs = pid * BLOCK + tl.arange(0, BLOCK)
+    base = pid * BLOCK
     step = grid * BLOCK
+    offs = tl.arange(0, BLOCK)
     for _ in range(STRIDE_BLOCKS):
-        mask = offs < n_elements
-        val = tl.load(x_ptr + offs, mask=mask, other=0.0).to(tl.float32)
-        acc += val * val
-        offs += step
+        rem = n_i64 - base
+        if rem >= BLOCK:
+            val = tl.load(x_ptr + base + offs, eviction_policy="evict_first").to(tl.float32)
+            acc += val * val
+        elif rem > 0:
+            mask = offs.to(tl.int64) < rem
+            val = tl.load(x_ptr + base + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32)
+            acc += val * val
+        base += step
     tl.store(out_ptr + pid, tl.sum(acc, axis=0))
 
 
@@ -90,7 +125,7 @@ def fast_local_grad_norm_sq(shards: list[Tensor], *, device: torch.device) -> Te
     large: list[Tensor] = []
     small: list[Tensor] = []
     for s in shards:
-        if s.is_cuda and s.is_contiguous() and _LARGE_TENSOR_NUMEL <= s.numel() <= _INT32_MAX:
+        if s.is_cuda and s.is_contiguous() and s.numel() >= _LARGE_TENSOR_NUMEL:
             large.append(s)
         else:
             small.append(s)
@@ -106,17 +141,18 @@ def fast_local_grad_norm_sq(shards: list[Tensor], *, device: torch.device) -> Te
         for idx, tensor in enumerate(large):
             n = tensor.numel()
             total_blocks = triton.cdiv(n, _NORM_BLOCK)
-            grid = min(num_ctas, total_blocks)
-            stride_blocks = triton.cdiv(total_blocks, grid)
-            if grid < num_ctas:
-                partials[idx, grid:].zero_()
-            _neon_l2_norm_sq_kernel[(grid,)](
+            ctas = min(num_ctas, total_blocks)
+            stride_blocks = triton.cdiv(total_blocks, ctas)
+            row = partials[idx]
+            if ctas < num_ctas:
+                row[ctas:].zero_()
+            _neon_l2_norm_sq_kernel[(ctas,)](
                 tensor,
-                partials[idx],
+                row,
                 n,
                 BLOCK=_NORM_BLOCK,
                 STRIDE_BLOCKS=stride_blocks,
-                num_warps=4,
+                num_warps=8,
             )
         total_sq = total_sq + partials.sum()
 
@@ -124,7 +160,11 @@ def fast_local_grad_norm_sq(shards: list[Tensor], *, device: torch.device) -> Te
 
 
 class NeonFusedAdamW(Optimizer):
-    """Drop-in FP32 AdamW exposing ``defer_grad_scale`` and streaming Triton kernels for large tensors."""
+    """Drop-in FP32 AdamW using streaming Triton kernels for large tensors and PyTorch fused AdamW for small ones.
+
+    Supports ``defer_grad_scale(scale)`` so gradient clipping skips the separate ``_foreach_mul_`` pass
+    over gradients and fuses the scalar multiply directly into the AdamW update.
+    """
 
     def __init__(
         self,
@@ -133,8 +173,8 @@ class NeonFusedAdamW(Optimizer):
         betas: tuple[float, float] = (0.9, 0.999),
         eps: float = 1e-8,
         weight_decay: float = 0.0,
-        **kwargs: Any,
-    ) -> None:
+        **_ignored: Any,
+    ):
         defaults = dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
         super().__init__(params, defaults)
         self._grad_scale: Tensor | None = None
@@ -162,6 +202,7 @@ class NeonFusedAdamW(Optimizer):
             eps = float(group["eps"])
             wd = float(group["weight_decay"])
 
+            large_steps: list[Tensor] = []
             small_params: list[Tensor] = []
             small_grads: list[Tensor] = []
             small_exp_avgs: list[Tensor] = []
@@ -194,10 +235,14 @@ class NeonFusedAdamW(Optimizer):
                     and g_local.is_contiguous()
                     and exp_avg.is_contiguous()
                     and exp_avg_sq.is_contiguous()
-                    and _LARGE_TENSOR_NUMEL <= n <= _INT32_MAX
+                    and n >= _LARGE_TENSOR_NUMEL
                 ):
-                    step_int = state.get("_step_int", 0) + 1
+                    if "_step_int" not in state:
+                        state["_step_int"] = int(state["step"].item())
+                    step_int = state["_step_int"] + 1
                     state["_step_int"] = step_int
+                    large_steps.append(state["step"])
+
                     bc1 = 1.0 - beta1**step_int
                     bc2 = 1.0 - beta2**step_int
                     step_size = lr / bc1
@@ -230,6 +275,9 @@ class NeonFusedAdamW(Optimizer):
                     small_exp_avg_sqs.append(exp_avg_sq)
                     small_steps.append(state["step"])
 
+            if large_steps:
+                torch._foreach_add_(large_steps, 1)
+
             if small_params:
                 if grad_scale is not None:
                     torch._foreach_mul_(small_grads, grad_scale)
@@ -242,6 +290,7 @@ class NeonFusedAdamW(Optimizer):
                     ms = [small_exp_avgs[i] for i in idxs]
                     vs = [small_exp_avg_sqs[i] for i in idxs]
                     ss = [small_steps[i] for i in idxs]
+                    torch._foreach_add_(ss, 1)
                     torch._fused_adamw_(
                         ps,
                         gs,

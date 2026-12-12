@@ -415,11 +415,18 @@ class EPExpertComputeMixin:
             and self.ep_config.expert_replica_group is None
         ):
             if self._lowp is None:
-                if _NEON_CACHE_WCAST.get():
+                if _NEON_CACHE_WCAST.get() and weight.numel() >= 1_048_576:
                     shadow = getattr(weight, "_neon_bf16_shadow", None)
-                    if shadow is None or shadow.shape != weight.shape or shadow.device != weight.device:
+                    ver = weight._version
+                    if (
+                        shadow is None
+                        or shadow.shape != weight.shape
+                        or shadow.device != weight.device
+                        or getattr(weight, "_neon_bf16_shadow_ver", -1) != ver
+                    ):
                         shadow = weight.detach().to(torch.bfloat16).contiguous()
                         weight._neon_bf16_shadow = shadow
+                        weight._neon_bf16_shadow_ver = ver
                     return _NeonShadowGroupedMM.apply(x, weight, shadow, offs)
                 if getattr(weight, "_neon_bf16_shadow", None) is not None:
                     weight._neon_bf16_shadow = None

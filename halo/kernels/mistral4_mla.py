@@ -18,18 +18,20 @@ except Exception:
     _flash_attn_func = None
     _flash_attn_varlen_func = None
 
-_MONO_CACHE: tuple[int, int, tuple[int, ...], bool] | None = None
+import weakref
+
+_MONO_CACHE: tuple[weakref.ReferenceType[torch.Tensor], int, bool] | None = None
 
 
 def _is_monotonic_pos_ids(position_ids: torch.Tensor | None) -> bool:
     global _MONO_CACHE
     if position_ids is None or position_ids.ndim < 2 or position_ids.shape[-1] <= 1:
         return True
-    key = (position_ids.data_ptr(), position_ids._version, tuple(position_ids.shape))
-    if _MONO_CACHE is not None and _MONO_CACHE[:3] == key:
-        return _MONO_CACHE[3]
+    ver = position_ids._version
+    if _MONO_CACHE is not None and _MONO_CACHE[0]() is position_ids and _MONO_CACHE[1] == ver:
+        return _MONO_CACHE[2]
     mono = bool((position_ids[..., 1:] > position_ids[..., :-1]).all().item())
-    _MONO_CACHE = (*key, mono)
+    _MONO_CACHE = (weakref.ref(position_ids), ver, mono)
     return mono
 
 

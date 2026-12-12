@@ -335,7 +335,7 @@ class EPMoELayerBase(
         if shared_fn is None:
             return self._dispatch_compute_combine(flat, experts, weights, input_dtype).view(*orig_shape)
 
-        if _SHARED_OVERLAP_ENABLED and flat.is_cuda:
+        if _SHARED_OVERLAP_ENABLED and self.ep_size > 1 and flat.is_cuda:
             idx = flat.device.index if flat.device.index is not None else torch.cuda.current_device()
             if idx not in _shared_overlap_streams:
                 _shared_overlap_streams[idx] = torch.cuda.Stream(device=idx)

@@ -103,13 +103,101 @@ def counts_toward_expert_load() -> bool:
     return torch.is_grad_enabled()
 
 
-def scoped_checkpoint_func(inner: Callable) -> Callable:
+class _LockstepAdaptiveGC:
+    """Rank-lockstep, two-tier memory-budgeted selective activation checkpointing.
+
+    Tier 1: Uncheckpoint as many layers as fit using activation-only cost (no 768 MiB saved BF16 expert copy).
+    Tier 2: Spend any leftover budget beyond all N layers uncheckpointed to cache BF16 expert copies on early layers
+    (avoiding the 0.3 ms/layer backward FP32->BF16 recast).
+    """
+
+    def __init__(self, num_layers: int):
+        self.num_layers = max(1, num_layers)
+        self.cached_shape: tuple[int, int] | None = None
+        self.first_seen_idx: int | None = None
+        self.num_skip = 0
+        self.num_cache_wcast = 0
+
+    def _compute_tiers(self, batch_size: int, seq_len: int) -> tuple[int, int]:
+        dev = torch.cuda.current_device()
+        os_free, _total = torch.cuda.mem_get_info(dev)
+        alloc_free = max(0, torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev))
+        usable_free = os_free + alloc_free
+        if torch.distributed.is_available() and torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1:
+            t = torch.tensor([usable_free], device=dev, dtype=torch.int64)
+            torch.distributed.all_reduce(t, op=torch.distributed.ReduceOp.MIN)
+            usable_free = int(t.item())
+        tokens = max(1, batch_size * seq_len)
+        # Base 16 GiB reserve + 512 KiB/token for lm_head/CE logits+grads & allocator fragmentation.
+        reserve = 16 * (1024**3) + tokens * (512 * 1024)
+        budget = usable_free - reserve
+        if budget <= 0:
+            return 0, 0
+        # Tier 1: Activation-only per-layer cost (~16 MiB fixed + 280 KiB/token).
+        per_layer_act = 16 * (1024**2) + tokens * (280 * 1024)
+        num_skip = min(self.num_layers, int(budget // per_layer_act))
+        # Tier 2: Only cache 768 MiB w_cast copies if all layers are already uncheckpointed.
+        num_cache_wcast = 0
+        if num_skip == self.num_layers:
+            leftover = budget - num_skip * per_layer_act
+            wcast_bytes = 768 * (1024**2)
+            if leftover > wcast_bytes:
+                num_cache_wcast = min(self.num_layers, int(leftover // wcast_bytes))
+        return num_skip, num_cache_wcast
+
+    def plan_layer(self, layer_idx: int, args: tuple) -> tuple[bool, bool]:
+        """Returns ``(skip_gc, cache_wcast)`` for ``layer_idx``."""
+        if not torch.is_grad_enabled() or not torch.cuda.is_available():
+            return False, True
+        from halo.optimizers import neon_adamw
+
+        if not neon_adamw.ADAMW_STATES_ALLOCATED:
+            return False, True
+
+        if self.first_seen_idx is None:
+            self.first_seen_idx = layer_idx
+        rel_idx = layer_idx - self.first_seen_idx
+        if rel_idx == 0:
+            shape = (1, 2048)
+            for a in args:
+                if isinstance(a, torch.Tensor) and a.ndim >= 2:
+                    shape = (int(a.shape[0]), int(a.shape[1]))
+                    break
+            changed = 1 if shape != self.cached_shape else 0
+            if torch.distributed.is_available() and torch.distributed.is_initialized() and torch.distributed.get_world_size() > 1:
+                flag = torch.tensor([changed, shape[0] * shape[1]], device=torch.cuda.current_device(), dtype=torch.int64)
+                torch.distributed.all_reduce(flag, op=torch.distributed.ReduceOp.MAX)
+                changed = int(flag[0].item())
+                max_tokens = int(flag[1].item())
+            else:
+                max_tokens = shape[0] * shape[1]
+            if changed:
+                self.num_skip, self.num_cache_wcast = self._compute_tiers(1, max_tokens)
+                self.cached_shape = shape
+        skip = 0 <= rel_idx < self.num_skip
+        cache_wcast = (0 <= rel_idx < self.num_cache_wcast) if skip else False
+        return skip, cache_wcast
+
+
+def scoped_checkpoint_func(
+    inner: Callable, controller: _LockstepAdaptiveGC | None = None, layer_idx: int = 0
+) -> Callable:
     """Wrapping the installed function keeps the checkpoint kwargs the model resolved, ``use_reentrant`` above all."""
     if getattr(inner, "_ep_scoped", False):
         return inner
 
     @functools.wraps(inner)
     def scoped(function: Callable, *args, **kwargs):
+        if controller is not None:
+            skip, cache_wcast = controller.plan_layer(layer_idx, args)
+            if skip:
+                from halo.distributed.expert_parallel.moe_layer import compute as ep_compute
+
+                tok = ep_compute._NEON_CACHE_WCAST.set(cache_wcast)
+                try:
+                    return function(*args, **kwargs)
+                finally:
+                    ep_compute._NEON_CACHE_WCAST.reset(tok)
         scope = RecomputeScope()
 
         def in_scope(*call_args, **call_kwargs):
@@ -125,14 +213,21 @@ def scoped_checkpoint_func(inner: Callable) -> Callable:
 def install_recompute_scopes(model) -> int:
     """Run after the model's own ``gradient_checkpointing_enable``. Returns the checkpoint functions now scoped,
     already-scoped ones included, so a caller re-enabling GC can tell scopes in place from no checkpoint function."""
-    installed = 0
-    for module in model.modules():
-        inner = getattr(module, "_gradient_checkpointing_func", None)
-        if inner is None:
-            continue
-        module._gradient_checkpointing_func = scoped_checkpoint_func(inner)
-        installed += 1
-    return installed
+    all_targets = [m for m in model.modules() if getattr(m, "_gradient_checkpointing_func", None) is not None]
+    target_ids = {id(m) for m in all_targets}
+    leaf_targets = [
+        m for m in all_targets if not any(id(c) in target_ids and c is not m for c in m.modules())
+    ]
+    controller = _LockstepAdaptiveGC(len(leaf_targets)) if leaf_targets else None
+    leaf_idx = {id(m): idx for idx, m in enumerate(leaf_targets)}
+    for module in all_targets:
+        if id(module) in leaf_idx:
+            module._gradient_checkpointing_func = scoped_checkpoint_func(
+                module._gradient_checkpointing_func, controller, layer_idx=leaf_idx[id(module)]
+            )
+        else:
+            module._gradient_checkpointing_func = scoped_checkpoint_func(module._gradient_checkpointing_func)
+    return len(all_targets)
 
 
 def _split_enable_kwargs(

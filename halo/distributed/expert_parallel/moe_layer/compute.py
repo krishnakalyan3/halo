@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import logging
 from collections.abc import Callable
 
@@ -12,7 +13,7 @@ from transformers.activations import ACT2FN
 from halo.distributed.expert_parallel.config import EPConfig
 from halo.kernels.expert_gemm import expert_gemm
 from halo.kernels.fused_glu import GluCombine, fused_glu_enabled, resolve_fused_glu_mul
-from halo.kernels.grouped_mm import GROUPED_MM_SMALL_TILE_DIM
+from halo.kernels.grouped_mm import GROUPED_MM_SMALL_TILE_DIM, grouped_mm_grads
 from halo.kernels.lowp.deepgemm import warm_fp8_wgrad
 from halo.kernels.lowp.frozen_bank import FrozenExpertBank
 from halo.kernels.lowp.spec import LowpSpec
@@ -26,6 +27,98 @@ logger = logging.getLogger(__name__)
 # Tokens the expert-kernel warmup runs. The kernels do not specialize on their row count
 # (``do_not_specialize``), so one count compiles the binary every dispatch size runs.
 _WARMUP_TOKENS = 16
+
+
+
+
+_SENTINEL_SCALARS: dict[tuple[torch.device, torch.dtype], torch.Tensor] = {}
+
+
+def _grad_sentinel(weight: torch.Tensor) -> torch.Tensor:
+    key = (weight.device, weight.dtype)
+    scalar = _SENTINEL_SCALARS.get(key)
+    if scalar is None:
+        scalar = torch.zeros((), device=weight.device, dtype=weight.dtype)
+        _SENTINEL_SCALARS[key] = scalar
+    return scalar.expand_as(weight)
+
+
+_NEON_CACHE_WCAST: contextvars.ContextVar[bool] = contextvars.ContextVar('_NEON_CACHE_WCAST', default=False)
+
+
+def _stash_bf16_grad(weight: torch.Tensor, grad_output: torch.Tensor) -> None:
+    g = grad_output.detach()
+    existing = getattr(weight, "_neon_bf16_grad", None)
+    if existing is None:
+        if g._base is not None:
+            g = g.clone()
+        weight._neon_bf16_grad = g
+    else:
+        existing.add_(g)
+    if weight.grad is None:
+        weight.grad = _grad_sentinel(weight)
+
+
+class _NeonBF16GradWeightCast(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, weight: torch.Tensor, out_dtype: torch.dtype) -> torch.Tensor:
+        ctx.weight = weight
+        return weight.to(out_dtype)
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        _stash_bf16_grad(ctx.weight, grad_output)
+        return None, None
+
+
+class _NeonFP32WeightGroupedMM(torch.autograd.Function):
+    """Fused FP32->BF16 weight cast + grouped_mm that avoids saving the 512/256 MiB BF16 weight copy for backward.
+    Recasts transiently in backward (~0.3 ms/layer) so selective GC can uncheckpoint all 36 layers without OOM."""
+
+    @staticmethod
+    def forward(ctx, mat_a: torch.Tensor, weight: torch.Tensor, offs: torch.Tensor | None, out_dtype: torch.dtype):
+        offs_i32 = offs.to(torch.int32) if offs is not None else None
+        w_bf16 = weight.to(out_dtype)
+        out = torch.nn.functional.grouped_mm(mat_a, w_bf16, offs=offs_i32)
+        ctx.save_for_backward(mat_a, offs_i32)
+        ctx.weight = weight
+        ctx.out_dtype = out_dtype
+        return out
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        mat_a, offs = ctx.saved_tensors
+        weight = ctx.weight
+        w_bf16 = weight.to(ctx.out_dtype)
+        grad_a, grad_b = grouped_mm_grads(
+            mat_a, w_bf16, grad_output, offs, ctx.needs_input_grad[0], weight.requires_grad
+        )
+        if grad_b is not None:
+            _stash_bf16_grad(weight, grad_b)
+        return grad_a, None, None, None
+
+
+class _NeonShadowGroupedMM(torch.autograd.Function):
+    """Zero-cast grouped_mm using a persistent BF16 shadow weight updated directly inside NeonFusedAdamW.step()."""
+
+    @staticmethod
+    def forward(ctx, mat_a: torch.Tensor, weight: torch.Tensor, shadow: torch.Tensor, offs: torch.Tensor | None):
+        offs_i32 = offs.to(torch.int32) if offs is not None else None
+        out = torch.nn.functional.grouped_mm(mat_a, shadow, offs=offs_i32)
+        ctx.save_for_backward(mat_a, shadow, offs_i32)
+        ctx.weight = weight
+        return out
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        mat_a, shadow, offs = ctx.saved_tensors
+        weight = ctx.weight
+        grad_a, grad_b = grouped_mm_grads(
+            mat_a, shadow, grad_output, offs, ctx.needs_input_grad[0], weight.requires_grad
+        )
+        if grad_b is not None:
+            _stash_bf16_grad(weight, grad_b)
+        return grad_a, None, None, None
 
 
 class EPExpertComputeMixin:
@@ -311,7 +404,37 @@ class EPExpertComputeMixin:
         self, x: torch.Tensor, weight_attr: str, offs: torch.Tensor, out_dtype: torch.dtype
     ) -> torch.Tensor:
         """``x @ W[weight_attr]`` over the base weight alone; a layer whose base is no parameter overrides it."""
-        return self._grouped_mm(x, getattr(self, weight_attr).to(out_dtype), offs=offs)
+        weight = getattr(self, weight_attr)
+        if (
+            self.training
+            and weight.requires_grad
+            and weight.dtype == torch.float32
+            and out_dtype == torch.bfloat16
+            and getattr(weight, "_neon_bf16_grad_enabled", False)
+            and not self.ep_config.experts_fsdp_managed
+            and self.ep_config.expert_replica_group is None
+        ):
+            if self._lowp is None:
+                if _NEON_CACHE_WCAST.get() and weight.numel() >= 1_048_576:
+                    shadow = getattr(weight, "_neon_bf16_shadow", None)
+                    ver = weight._version
+                    if (
+                        shadow is None
+                        or shadow.shape != weight.shape
+                        or shadow.device != weight.device
+                        or getattr(weight, "_neon_bf16_shadow_ver", -1) != ver
+                    ):
+                        shadow = weight.detach().to(torch.bfloat16).contiguous()
+                        weight._neon_bf16_shadow = shadow
+                        weight._neon_bf16_shadow_ver = ver
+                    return _NeonShadowGroupedMM.apply(x, weight, shadow, offs)
+                if getattr(weight, "_neon_bf16_shadow", None) is not None:
+                    weight._neon_bf16_shadow = None
+                return _NeonFP32WeightGroupedMM.apply(x, weight, offs, out_dtype)
+            w_cast = _NeonBF16GradWeightCast.apply(weight, out_dtype)
+        else:
+            w_cast = weight.to(out_dtype)
+        return self._grouped_mm(x, w_cast, offs=offs)
 
     def _grouped_mm(
         self,

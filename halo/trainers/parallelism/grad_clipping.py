@@ -13,6 +13,7 @@ from torch.distributed.tensor import DTensor
 
 from halo.distributed.mesh import MeshDim, dp_group, mesh_dim_names, tp_group
 from halo.hardware import current_device
+from halo.optimizers.neon_adamw import fast_local_grad_norm_sq
 from halo.trainers.parallelism.ep_layers import require_ep_config
 
 
@@ -40,18 +41,25 @@ def is_clipping_enabled(max_norm) -> bool:
     return bool(max_norm) and 0 < max_norm < math.inf
 
 
+def _param_grad(p: nn.Parameter) -> torch.Tensor | None:
+    g = getattr(p, "_neon_bf16_grad", None)
+    return g if g is not None else p.grad
+
+
 def local_grad_shards(params) -> list[torch.Tensor]:
     """``_foreach`` ops refuse DTensors and plain tensors together."""
-    return [g.to_local() if isinstance(g, DTensor) else g for g in (p.grad for p in params) if g is not None]
+    out: list[torch.Tensor] = []
+    for p in params:
+        g = _param_grad(p)
+        if g is not None:
+            out.append(g.to_local() if isinstance(g, DTensor) else g)
+    return out
 
 
 def local_grad_norm_sq(shards: list[torch.Tensor], *, device) -> torch.Tensor:
     """This rank's summed squared L2 norms, 0-dim on ``device``, accumulated in fp32 rather than the shard's bf16. An
     empty list returns a zero, since every caller reduces the result across ranks."""
-    if not shards:
-        return torch.zeros((), device=device, dtype=torch.float32)
-    norms = torch._foreach_norm(shards, dtype=torch.float32)
-    return torch.linalg.vector_norm(torch.stack(norms)).pow(2).to(device)
+    return fast_local_grad_norm_sq(shards, device=device)
 
 
 def clip_coefficient(max_norm: float | torch.Tensor, total_norm: torch.Tensor) -> torch.Tensor:
@@ -154,8 +162,8 @@ class GradientClippingMixin:
         optimizer = getattr(optimizer, "optimizer", optimizer)  # accelerate's AcceleratedOptimizer wrapper
         if optimizer is None or not hasattr(optimizer, "defer_grad_scale"):
             return None
-        clipped = {id(p) for p in params if p.grad is not None}
-        stepped = {id(p) for group in optimizer.param_groups for p in group["params"] if p.grad is not None}
+        clipped = {id(p) for p in params if _param_grad(p) is not None}
+        stepped = {id(p) for group in optimizer.param_groups for p in group["params"] if _param_grad(p) is not None}
         return optimizer if clipped == stepped else None
 
     def _compute_global_grad_norm(self, params: list[nn.Parameter]) -> torch.Tensor:
@@ -191,6 +199,10 @@ class GradientClippingMixin:
         ep_cfg = self._ep_config
         if ep_cfg is not None:
             expert_norm_sq = norm_sq["expert"]
+            deferred_div = getattr(self, "_deferred_expert_divisor", None)
+            if deferred_div is not None:
+                self._deferred_expert_divisor = None
+                expert_norm_sq = expert_norm_sq * (1.0 / (deferred_div * deferred_div))
             if ep_cfg.expert_tp_size > 1 and ep_cfg.expert_tp_group is not None:
                 dist.all_reduce(expert_norm_sq, op=dist.ReduceOp.SUM, group=ep_cfg.expert_tp_group)
             if ep_cfg.dispatch_ep_group is not None:
@@ -211,7 +223,7 @@ class GradientClippingMixin:
             name: [] for name in ("expert", "fsdp_full", "tp1d", "tp2d", "dp", "other")
         }
         for param in params:
-            grad = param.grad
+            grad = _param_grad(param)
             if grad is None:
                 continue
             is_dtensor = isinstance(grad, DTensor)

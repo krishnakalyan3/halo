@@ -73,4 +73,8 @@ def apply_ep_layers(model: nn.Module, ep_config: EPConfig, weights_already_shard
         register_forward_generation_hook(model)
         logger.info(f"Patched {patched} MoE layers for EP with DeepEP")
 
+    from halo.kernels.mistral4_mla import patch_mistral4_attention
+    mla_patched = patch_mistral4_attention(model)
+    if mla_patched and is_global_main_process():
+        logger.info(f"Patched {mla_patched} Mistral4Attention module(s) with fused Triton MLA RoPE+scale")
     return model

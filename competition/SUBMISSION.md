@@ -9,6 +9,7 @@
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
 - Branch of the public fork that holds the final code: `work`
+- This branch (`opt-mistral-combined`): the `work` code plus the `neon_opt_mistral` SFT step-time changes, merged after the cutoff
 
 ## What changed and why
 
@@ -27,6 +28,12 @@ The native worker improved on the preceding private checkpoint by **1.3143×** i
 The fresh-cache command on dgx14 took 84.333 seconds, including downloads and preparation. All 36 tokenizer cases, 20 Dataset cases, 10 native-worker regressions and 98 focused tests passed. The CPU conventions suite passed 801 tests and 4,300 subtests. The suites skipped four convention tests and 86 focused tests. The verifier also checked the exact SHA, rendered recipe and all 74 reference-kit entries. [Cold command evidence](artifacts/17777-source-built-worker-vs-stock/reproduction) · [Tests and Slurm receipt](artifacts/17777-source-built-worker-vs-stock/tests-17778) · [Independent audits](https://github.com/krishnakalyan3/halo-private/blob/b2d413b4f961/competition/profiling/official-tokenization-audit/README.md)
 
 On a disjoint window of 100,000 FineWeb-Edu documents, the candidate achieved **2.3192× stock throughput**. Each of the eight cold launches independently reopened its output and reproduced all 101,979,990 token IDs and attention masks. The samples have zero shared document IDs and 35 identical texts. [Measurements, source commits and readback](https://github.com/krishnakalyan3/halo-private/blob/b2d413b4f961/competition/profiling/heldout-native-text/README.md)
+
+## Also in this branch: SFT step time on B300
+
+This branch additionally merges the `neon_opt_mistral` training-step work for the same model: a Triton streaming AdamW that reads BF16 expert gradients without a copy, a fused Mistral 4 attention kernel feeding FlashAttention directly, a grouped GEMM that does not save cast weights, and memory-budgeted adaptive gradient checkpointing. On one Modal B300 at sequence length 2048 and batch size 1 (`mistral-small-4-sft-ep8`), the paired trial T009 measured a median step of 507.7 → 240.4 ms (2.1122×) stock-first and 480.7 → 236.9 ms (2.029×) candidate-first, with finite losses and a maximum loss difference of 0.027.
+
+These figures are not in the manifest: they were measured on `neon_opt_mistral` alone, at one sequence length, outside the reference comparator. The merge with the tokenization work was made after the competition cutoff and has not been run or measured as a combination. The judged entry is the tokenization result above.
 
 ## How to reproduce
 

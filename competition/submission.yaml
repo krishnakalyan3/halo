@@ -169,7 +169,7 @@ builds_on:
   - "https://github.com/apache/parquet-format/blob/master/src/main/thrift/parquet.thrift"
   - "https://github.com/apache/thrift/blob/v0.22.0/doc/specs/thrift-compact-protocol.md"
   - "https://static.crates.io/crates/onig_sys/onig_sys-69.9.3.crate"
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/krishnakalyan3/halo-opt-mistral-tokenization"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and

@@ -8,7 +8,7 @@
 - Reference row: `mistral-small-4-tokenization-cpu16`
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
-- Private checkpoint branch: `opt-mistral-verified`
+- Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
 

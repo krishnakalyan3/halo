@@ -8,6 +8,7 @@
 - Reference row: `mistral-small-4-tokenization-cpu16`
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
+- Writeup: https://huggingface.co/spaces/krishnakalyan3/halo-opt-mistral-tokenization. It is on a HuggingFace Space because Lovable was not working near the deadline.
 - Branch of the public fork that holds the final code: `work`
 - After the cutoff, `work` was moved from 86d7a155 (the tokenization entry, in place at the cutoff) to this combined code: the tokenization entry plus the `neon_opt_mistral` SFT step-time changes
 

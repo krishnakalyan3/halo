@@ -9,7 +9,7 @@
 - Best-use tracks: none
 - Team lead: @krishnakalyan3
 - Branch of the public fork that holds the final code: `work`
-- This branch (`opt-mistral-combined`): the `work` code plus the `neon_opt_mistral` SFT step-time changes, merged after the cutoff
+- After the cutoff, `work` was moved from 86d7a155 (the tokenization entry, in place at the cutoff) to this combined code: the tokenization entry plus the `neon_opt_mistral` SFT step-time changes
 
 ## What changed and why
 
@@ -33,7 +33,7 @@ On a disjoint window of 100,000 FineWeb-Edu documents, the candidate achieved **
 
 This branch additionally merges the `neon_opt_mistral` training-step work for the same model: a Triton streaming AdamW that reads BF16 expert gradients without a copy, a fused Mistral 4 attention kernel feeding FlashAttention directly, a grouped GEMM that does not save cast weights, and memory-budgeted adaptive gradient checkpointing. On one Modal B300 at sequence length 2048 and batch size 1 (`mistral-small-4-sft-ep8`), the paired trial T009 measured a median step of 507.7 → 240.4 ms (2.1122×) stock-first and 480.7 → 236.9 ms (2.029×) candidate-first, with finite losses and a maximum loss difference of 0.027.
 
-These figures are not in the manifest: they were measured on `neon_opt_mistral` alone, at one sequence length, outside the reference comparator. The merge with the tokenization work was made after the competition cutoff and has not been run or measured as a combination. The judged entry is the tokenization result above.
+These figures are not in the manifest: they were measured on `neon_opt_mistral` alone, at one sequence length, outside the reference comparator. The merge with the tokenization work was made after the competition cutoff and has not been run or measured as a combination. The entry on `work` at the cutoff, commit 86d7a155, is the tokenization result above.
 
 ## How to reproduce
 
